@@ -1,0 +1,79 @@
+title-text: ""
+desktop-image: "background.png"
+desktop-color: "#04070D"
+
+terminal-font: "Aurora Mono Regular 18"
+terminal-box: "terminal_box_*.png"
+terminal-left: "0"
+terminal-top: "0"
+terminal-width: "100%"
+terminal-height: "100%"
+terminal-border: "0"
+
++ boot_menu {
+  left = 7%
+  top = 25%
+  width = 42%
+  height = 61%
+
+  item_font = "Aurora Bold 26"
+  item_color = "#AFC6E0"
+  selected_item_color = "#FFFFFF"
+
+  icon_width = 40
+  icon_height = 40
+  item_icon_space = 18
+  item_height = 58
+  item_padding = 0
+  item_spacing = 8
+
+  selected_item_pixmap_style = "select_*.png"
+  scrollbar = false
+}
+
++ label {
+  left = 7%
+  top = 7.2%
+  width = 60%
+  height = 60
+  text = "AURORA"
+  font = "Aurora Bold 44"
+  color = "#EAF6FF"
+  align = "left"
+}
+
++ label {
+  left = 7.3%
+  top = 15.6%
+  width = 52%
+  height = 26
+  text = "LAKESIDE  •  BOOT MENU"
+  font = "Aurora Regular 16"
+  color = "#6FE3D0"
+  align = "left"
+}
+
++ progress_bar {
+  id = "__timeout__"
+  left = 7%
+  top = 87.8%
+  width = 42%
+  height = 26
+  fg_color = "#3F998F"
+  bg_color = "#122238"
+  border_color = "#2C4664"
+  text = "Booting in %d s"
+  font = "Aurora Regular 16"
+  text_color = "#CDDCF0"
+}
+
++ label {
+  left = 7%
+  top = 93.6%
+  width = 70%
+  height = 26
+  text = "↑ ↓  Select     Enter  Boot     E  Edit     C  Console"
+  font = "Aurora Regular 16"
+  color = "#8FA8C8"
+  align = "left"
+}
