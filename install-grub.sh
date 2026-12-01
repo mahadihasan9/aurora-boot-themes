@@ -105,7 +105,7 @@ need_grub() {
 
 design_name() {
   local dir="$1"
-  sed -n 's/^  text = "\([^"]*\)  •  BOOT MENU"$/\1/p' "$dir/theme-grub.txt" | head -n 1
+  sed -n 's/^  text = "\([^"]*\)  \/  BOOT MENU"$/\1/p' "$dir/theme-grub.txt" | head -n 1
 }
 
 list_designs() {
@@ -125,7 +125,7 @@ validate_theme_dir() {
   [[ -d "$dir/icons" ]] || die "icons folder missing in $dir"
   compgen -G "$dir/icons/*.png" >/dev/null || die "No icons found in $dir/icons"
 
-  for size in bold-26 bold-44 regular-16 regular-18 mono-18; do
+  for size in bold-22 bold-44 regular-16 mono-18; do
     [[ -s "$dir/aurora-$size.pf2" ]] || die "Font aurora-$size.pf2 missing in $dir"
   done
   for font in "$dir"/*.pf2; do
@@ -136,6 +136,19 @@ validate_theme_dir() {
     [[ -f "$dir/select_$suffix.png" ]] || die "select_$suffix.png missing in $dir"
     [[ -f "$dir/terminal_box_$suffix.png" ]] || die "terminal_box_$suffix.png missing in $dir"
   done
+  for suffix in nw ne sw se; do
+    [[ -f "$dir/item_$suffix.png" ]] || die "item_$suffix.png missing in $dir"
+  done
+
+  if grep -Eq '[0-9]+\.[0-9]+%' "$theme"; then
+    die "Fractional percentages in $theme cannot be parsed by GRUB. Use whole numbers."
+  fi
+
+  local font_name
+  while IFS= read -r font_name; do
+    [[ -z "$font_name" ]] && continue
+    grep -aqF -- "$font_name" "$dir"/*.pf2 || die "Font not found: $font_name"
+  done < <(sed -n 's/.*\(item_font\|terminal-font\|font\)[[:space:]]*[:=][[:space:]]*"\([^"]*\)".*/\2/p' "$theme")
 
   bg="$(sed -n 's/^desktop-image:[[:space:]]*"\([^"]*\)".*/\1/p' "$theme" | head -n 1)"
   [[ -n "$bg" && -f "$dir/$bg" ]] || die "desktop-image file missing in $dir"
@@ -190,7 +203,7 @@ backup_config() {
 
 write_grub_config() {
   local mode="$1" tmp timeout current_theme
-  tmp="$(mktemp "/etc/default/.grub.aurora.XXXXXX")"
+  tmp="$(mktemp "$(dirname -- "$GRUB_DEFAULT")/.grub.aurora.XXXXXX")"
   CONFIG_TMP="$tmp"
   cp -a -- "$GRUB_DEFAULT" "$tmp"
 
@@ -256,6 +269,7 @@ Move it away first. Nothing was changed."
   info "Preparing $slug..."
   STAGE="$(mktemp -d "$THEME_ROOT/.aurora-stage.XXXXXX")"
   cp -a -- "$src/background.png" "$src/icons" "$STAGE/"
+  cp -a -- "$src"/item_*.png "$STAGE/"
   cp -a -- "$src"/select_*.png "$STAGE/"
   cp -a -- "$src"/terminal_box_*.png "$STAGE/"
   cp -a -- "$src"/*.pf2 "$STAGE/"

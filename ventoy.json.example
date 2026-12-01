@@ -9,50 +9,137 @@
             "/ventoy/theme/aurora-city-lights/theme.txt"
         ],
         "default_file": 0,
-        "gfxmode": "1920x1080",
-        "display_mode": "GUI",
-        "ventoy_left": "7%",
-        "ventoy_top": "97%",
-        "ventoy_color": "#7FE3D0",
         "fonts": [
-            "/ventoy/theme/aurora-lakeside/aurora-bold-26.pf2",
+            "/ventoy/theme/aurora-lakeside/aurora-bold-22.pf2",
             "/ventoy/theme/aurora-lakeside/aurora-bold-44.pf2",
             "/ventoy/theme/aurora-lakeside/aurora-mono-18.pf2",
-            "/ventoy/theme/aurora-lakeside/aurora-regular-16.pf2",
-            "/ventoy/theme/aurora-lakeside/aurora-regular-18.pf2"
+            "/ventoy/theme/aurora-lakeside/aurora-regular-16.pf2"
         ]
     },
     "menu_class": [
-        { "key": "linuxmint", "class": "linuxmint" },
-        { "key": "mint", "class": "linuxmint" },
-        { "key": "ubuntu", "class": "ubuntu" },
-        { "key": "debian", "class": "debian" },
-        { "key": "arch", "class": "arch" },
-        { "key": "fedora", "class": "fedora" },
-        { "key": "opensuse", "class": "opensuse" },
-        { "key": "manjaro", "class": "manjaro" },
-        { "key": "kali", "class": "kali" },
-        { "key": "pop", "class": "pop" },
-        { "key": "elementary", "class": "elementary" },
-        { "key": "zorin", "class": "zorin" },
-        { "key": "tails", "class": "tails" },
-        { "key": "void", "class": "void" },
-        { "key": "gentoo", "class": "gentoo" },
-        { "key": "centos", "class": "centos" },
-        { "key": "rocky", "class": "rocky" },
-        { "key": "alpine", "class": "alpine" },
-        { "key": "android", "class": "android" },
-        { "key": "freebsd", "class": "freebsd" },
-        { "key": "openbsd", "class": "openbsd" },
-        { "key": "netbsd", "class": "netbsd" },
-        { "key": "Win", "class": "windows" },
-        { "key": "windows", "class": "windows" },
-        { "key": "gparted", "class": "tools" },
-        { "key": "clonezilla", "class": "tools" },
-        { "key": "memtest", "class": "memtest" },
-        { "key": "hiren", "class": "tools" },
-        { "key": "strelec", "class": "tools" },
-        { "key": "systemrescue", "class": "tools" },
-        { "key": "rescue", "class": "tools" }
+        {
+            "key": "linuxmint",
+            "class": "linuxmint"
+        },
+        {
+            "key": "mint",
+            "class": "linuxmint"
+        },
+        {
+            "key": "ubuntu",
+            "class": "ubuntu"
+        },
+        {
+            "key": "debian",
+            "class": "debian"
+        },
+        {
+            "key": "arch",
+            "class": "arch"
+        },
+        {
+            "key": "fedora",
+            "class": "fedora"
+        },
+        {
+            "key": "opensuse",
+            "class": "opensuse"
+        },
+        {
+            "key": "manjaro",
+            "class": "manjaro"
+        },
+        {
+            "key": "kali",
+            "class": "kali"
+        },
+        {
+            "key": "pop",
+            "class": "pop"
+        },
+        {
+            "key": "elementary",
+            "class": "elementary"
+        },
+        {
+            "key": "zorin",
+            "class": "zorin"
+        },
+        {
+            "key": "tails",
+            "class": "tails"
+        },
+        {
+            "key": "void",
+            "class": "void"
+        },
+        {
+            "key": "gentoo",
+            "class": "gentoo"
+        },
+        {
+            "key": "centos",
+            "class": "centos"
+        },
+        {
+            "key": "rocky",
+            "class": "rocky"
+        },
+        {
+            "key": "alpine",
+            "class": "alpine"
+        },
+        {
+            "key": "android",
+            "class": "android"
+        },
+        {
+            "key": "freebsd",
+            "class": "freebsd"
+        },
+        {
+            "key": "openbsd",
+            "class": "openbsd"
+        },
+        {
+            "key": "netbsd",
+            "class": "netbsd"
+        },
+        {
+            "key": "Win",
+            "class": "windows"
+        },
+        {
+            "key": "windows",
+            "class": "windows"
+        },
+        {
+            "key": "gparted",
+            "class": "tools"
+        },
+        {
+            "key": "clonezilla",
+            "class": "tools"
+        },
+        {
+            "key": "memtest",
+            "class": "memtest"
+        },
+        {
+            "key": "hiren",
+            "class": "tools"
+        },
+        {
+            "key": "strelec",
+            "class": "tools"
+        },
+        {
+            "key": "systemrescue",
+            "class": "tools"
+        },
+        {
+            "key": "rescue",
+            "class": "tools"
+        }
     ]
 }

@@ -240,7 +240,7 @@ def icon_tools() -> None:
     save(img, "uefi-firmware")
 
 def make_icon_slices() -> None:
-    c = 22
+    c = 12
     n = c * 3
     big = n * S
     img = Image.new("RGBA", (big, big), (0, 0, 0, 0))
@@ -255,18 +255,18 @@ def make_icon_slices() -> None:
 
     mask = Image.new("L", (big, big), 0)
     ImageDraw.Draw(mask).rounded_rectangle(
-        [0, 0, big - 1, big - 1], radius=17 * S, fill=255
+        [0, 0, big - 1, big - 1], radius=11 * S, fill=255
     )
     img.paste(grad, (0, 0), mask)
     d = ImageDraw.Draw(img)
     d.rounded_rectangle(
         [round(1.2 * S), round(1.2 * S), big - round(1.2 * S), big - round(1.2 * S)],
-        radius=16 * S,
+        radius=10 * S,
         outline=rgba(TEAL, 160),
         width=round(1.5 * S),
     )
     d.line(
-        [(c * S, round(3 * S)), (big - c * S, round(3 * S))],
+        [(c * S, round(2 * S)), (big - c * S, round(2 * S))],
         fill=rgba((255, 255, 255), 34),
         width=round(1 * S),
     )
@@ -279,6 +279,10 @@ def make_icon_slices() -> None:
     }
     for key, (x, y) in names.items():
         img.crop((x, y, x + c, y + c)).save(SLICES / f"select_{key}.png", optimize=True)
+
+    blank = Image.new("RGBA", (c, c), (0, 0, 0, 0))
+    for key in ("nw", "ne", "sw", "se"):
+        blank.save(SLICES / f"item_{key}.png", optimize=True)
 
 def make_terminal_slices() -> None:
     c = 28

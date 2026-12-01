@@ -22,8 +22,8 @@ Ubuntu, Debian and their derivatives.
 - Ventoy-ready folders with fonts, icons and nine-slice images
 - A safe GRUB installer that validates first, backs up, and rolls back on failure
 - 42 icons for Linux distributions, Windows, BSD, recovery and diagnostic tools
-- Five GRUB PF2 fonts, including a monospace console font
-- Layout scales from 1024×768 to 4K
+- Four GRUB PF2 fonts, including a monospace console font
+- Percent-based layout that fits 1024×768 and 1080p screens
 - In the repository and on Ventoy, every design stays in its own folder
 
 ## Designs
@@ -52,7 +52,8 @@ Ubuntu, Debian and their derivatives.
 - **Ventoy** 1.0.62 or newer for theme selection
 - **GRUB 2** on Linux Mint, Ubuntu, Debian or a derivative
 - `bash`, GNU coreutils and `sudo` for the GRUB installer
-- A display mode of 1920×1080 or higher for the sharpest result
+- A display mode of 1024×768 or higher. The layout is tuned for 1024×768;
+  at 1080p it uses the same pixel sizes, so the text appears smaller
 
 The themes themselves need no extra packages at boot time.
 
@@ -75,7 +76,8 @@ sudo ./install-grub.sh --list
 The installer:
 
 1. Checks that GRUB, `/boot/grub`, `/etc/default/grub` and enough free space exist.
-2. Validates the chosen theme's background, fonts, icons, slices and theme file.
+2. Validates the chosen theme's background, fonts, icons, slices, fonts named
+   in the theme file, and the theme syntax.
 3. Copies the theme to `/boot/grub/themes/aurora/`.
 4. Backs up `/etc/default/grub` to `/var/backups/aurora-boot-themes/`.
 5. Sets `GRUB_THEME`, `GRUB_TIMEOUT_STYLE=menu`, raises `GRUB_TIMEOUT` to 10
@@ -136,24 +138,29 @@ operating system.
          "/ventoy/theme/aurora-city-lights/theme.txt"
        ],
        "default_file": 0,
-       "gfxmode": "1920x1080",
-       "display_mode": "GUI",
-       "ventoy_left": "7%",
-       "ventoy_top": "97%",
-       "ventoy_color": "#7FE3D0",
        "fonts": [
-         "/ventoy/theme/aurora-lakeside/aurora-bold-26.pf2",
+         "/ventoy/theme/aurora-lakeside/aurora-bold-22.pf2",
          "/ventoy/theme/aurora-lakeside/aurora-bold-44.pf2",
          "/ventoy/theme/aurora-lakeside/aurora-mono-18.pf2",
-         "/ventoy/theme/aurora-lakeside/aurora-regular-16.pf2",
-         "/ventoy/theme/aurora-lakeside/aurora-regular-18.pf2"
+         "/ventoy/theme/aurora-lakeside/aurora-regular-16.pf2"
        ]
      }
    }
    ```
 
    `default_file: 0` selects a random design on every boot. Set it to `1`–`6`
-   to pin one design from the list.
+   to pin one design; Ventoy counts the list from `1`.
+
+   Ventoy does not scan the theme folder for fonts, so the `fonts` array is
+   required. All six designs ship identical font files; listing one design's
+   fonts covers every design. If you copy only some designs, point those paths
+   at a design you did copy. Icons and slices are loaded from the folder that
+   contains the selected `theme.txt`.
+
+   Leave `gfxmode` out to keep Ventoy's safe 1024×768 default. If every screen
+   you use supports it, you can add `"gfxmode": "1920x1080"` or
+   `"gfxmode": "max"`. A mode the machine cannot drive can drop Ventoy to text
+   mode, where a graphical theme cannot appear.
 
 3. Boot the USB drive. Press **F5 → Tools → Theme Select** to switch designs
    immediately. The choice is temporary; the next boot follows `default_file`.
@@ -248,10 +255,9 @@ files, and regenerates `previews/` and `docs/`.
 Fonts can be rebuilt with `grub-mkfont`; the current files are:
 
 ```
-aurora-bold-26.pf2
+aurora-bold-22.pf2
 aurora-bold-44.pf2
 aurora-regular-16.pf2
-aurora-regular-18.pf2
 aurora-mono-18.pf2
 ```
 
@@ -266,6 +272,7 @@ aurora-boot-themes/
 │       ├── theme-grub.txt       GRUB edition
 │       ├── background.png
 │       ├── icons/
+│       ├── item_*.png
 │       ├── select_*.png
 │       ├── terminal_box_*.png
 │       └── *.pf2
@@ -294,6 +301,15 @@ The installer sets `GRUB_TIMEOUT_STYLE=menu` and raises a zero timeout to 10
 seconds. If you changed those values afterwards, set them again and run
 `sudo update-grub`.
 
+**GRUB prints "error: unrecognized number" and falls back to a text menu.**
+GRUB's theme parser accepts whole percentages only. Replace values such as
+`top = 7.5%` with `top = 8%` (or use pixels). The installer refuses themes that
+contain fractional percentages, so an installed theme is never affected.
+
+**A label shows empty boxes instead of characters.**
+The PF2 fonts contain Latin text. Use ASCII in labels, or rebuild the fonts
+with the missing glyphs using `grub-mkfont`.
+
 **The theme is installed but the background is missing.**
 Check that `/etc/default/grub` contains:
 
@@ -301,21 +317,30 @@ Check that `/etc/default/grub` contains:
 GRUB_THEME="/boot/grub/themes/aurora/theme.txt"
 ```
 
-Then run `sudo update-grub`. The installer validates the background and fonts
-before copying, so a missing file usually means the folder was edited later.
+Then run `sudo update-grub`. The installer validates the background, fonts and theme
+syntax before copying, so a missing file usually means the folder was edited
+later.
 
 **The installer says the folder was not created by Aurora.**
 `/boot/grub/themes/aurora` already exists and does not belong to this project.
 Move it away first. The installer will not delete it for you.
 
 **A design looks cramped on a small screen.**
-The layout scales, but 1920×1080 is the intended resolution. Set
-`GRUB_GFXMODE=1920x1080,auto` in `/etc/default/grub` and run `sudo update-grub`.
-Ventoy reads `gfxmode` from `ventoy.json`.
+The layout is tuned for 1024×768; below that, labels can crowd each other. Use a
+display mode of at least 1024×768. In `/etc/default/grub`, set
+`GRUB_GFXMODE=1024x768,auto` (or higher) and run `sudo update-grub`. Ventoy
+reads `gfxmode` from `ventoy.json`.
 
-**Ventoy shows the wrong fonts or no theme.**
-The `fonts` array must point to PF2 files that actually exist on the USB drive.
-If you copied only one design, point the fonts at that design's folder.
+**Ventoy shows the theme, but the text uses a generic font.**
+Add the theme's `.pf2` files to the `fonts` array in `ventoy.json`. Ventoy
+loads only the fonts listed there, unlike the system GRUB menu, which loads the
+fonts next to the installed theme automatically.
+
+**Ventoy shows no theme.**
+Check that every path in `theme.file` points to an existing `theme.txt` on the
+Ventoy partition and that the JSON is valid. Ventoy 1.1.18 also offers
+**F5 → Tools → Theme Select** to switch themes live. If Ventoy booted in text
+mode (press F7 to toggle), GRUB themes cannot be drawn.
 
 ## License
 

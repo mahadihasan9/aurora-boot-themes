@@ -43,24 +43,24 @@ def font(px: int, bold: bool = False) -> ImageFont.FreeTypeFont:
 
 
 def build_preview(background: Path, display: str, out: Path) -> None:
-    bg = Image.open(background).convert("RGB")
+    bg = Image.open(background).convert("RGB").resize((1024, 768), Image.LANCZOS)
     W, H = bg.size
     d = ImageDraw.Draw(bg, "RGBA")
 
     left = round(W * 0.070)
-    menu_w = round(W * 0.420)
+    menu_w = round(W * 0.500)
     top = round(H * 0.250)
-    item_h, gap, icon = 58, 8, 40
+    item_h, gap, icon = 64, 0, 36
 
     d.text((left, round(H * 0.072)), "AURORA", font=font(44, True), fill=(234, 246, 255))
-    d.text((round(W * 0.073), round(H * 0.160)), f"{display}  •  MULTIBOOT",
+    d.text((round(W * 0.073), round(H * 0.160)), f"{display}  /  MULTIBOOT",
            font=font(16), fill=(111, 227, 208))
 
-    for i, (label, icon_name) in enumerate(ENTRIES):
+    for i, (label, icon_name) in enumerate(ENTRIES[:7]):
         y = top + i * (item_h + gap)
         if i == 0:
             d.rounded_rectangle(
-                [left, y, left + menu_w, y + item_h], radius=18,
+                [left, y, left + menu_w, y + item_h], radius=16,
                 fill=(27, 58, 92, 205), outline=(126, 227, 208, 165), width=2,
             )
             d.line(
@@ -74,7 +74,7 @@ def build_preview(background: Path, display: str, out: Path) -> None:
         bg.paste(ic, (left + 18, iy), ic)
         d = ImageDraw.Draw(bg, "RGBA")
         d.text((left + 18 + icon + 18, y + item_h // 2), label,
-               font=font(26, True), fill=colour, anchor="lm")
+               font=font(22, True), fill=colour, anchor="lm")
 
     bar_y, bar_h = round(H * 0.880), 26
     d = ImageDraw.Draw(bg, "RGBA")
@@ -82,14 +82,13 @@ def build_preview(background: Path, display: str, out: Path) -> None:
                 fill=(18, 34, 56, 215), outline=(44, 70, 100, 255), width=1)
     d.rectangle([left + 1, bar_y + 1, left + round(menu_w * 0.42), bar_y + bar_h - 1],
                 fill=(63, 153, 143, 235))
-    d.text((left + menu_w // 2, bar_y + bar_h // 2), "Autoboot in 10 s",
+    d.text((left + menu_w // 2, bar_y + bar_h // 2), "Booting in 10 s",
            font=font(16), fill=(205, 220, 240), anchor="mm")
 
-    hint = "↑ ↓  Select     Enter  Boot     F5  Tools     C  Console"
+    hint = "Up/Down  Select     Enter  Boot     F5  Tools     C  Console"
+    hint_x = round(W * 0.30)
     hint_y = round(H * 0.935)
-    d.rectangle([left - 8, hint_y - 7, left + menu_w, hint_y + 27],
-                fill=(5, 10, 19, 205))
-    d.text((left, hint_y), hint, font=font(16), fill=(143, 168, 200))
+    d.text((hint_x, hint_y), hint, font=font(16), fill=(143, 168, 200))
 
     out.parent.mkdir(parents=True, exist_ok=True)
     bg.save(out, quality=90, optimize=True)
@@ -110,7 +109,7 @@ def build_wallpaper_sheet() -> None:
 
 def build_gallery_sheet() -> None:
     files = [PREVIEWS / f"{item[0]}.jpg" for item in DESIGNS]
-    cw, ch = 640, 360
+    cw, ch = 512, 384
     sheet = Image.new("RGB", (cw * 3, ch * 2), (4, 7, 13))
     for i, path in enumerate(files):
         im = Image.open(path).convert("RGB").resize((cw, ch), Image.LANCZOS)
@@ -128,7 +127,7 @@ def build_theme(slug: str, display: str, source: str) -> None:
 
     shutil.copy2(ROOT / source, dest / "background.png")
     shutil.copytree(ICONS, dest / "icons")
-    for name in ("select", "terminal_box"):
+    for name in ("item", "select", "terminal_box"):
         for png in sorted((ASSETS / "slices").glob(f"{name}_*.png")):
             shutil.copy2(png, dest / png.name)
     for pf2 in sorted((ASSETS / "fonts").glob("*.pf2")):

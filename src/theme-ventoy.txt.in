@@ -13,27 +13,28 @@ terminal-border: "0"
 + boot_menu {
   left = 7%
   top = 25%
-  width = 42%
+  width = 50%
   height = 61%
 
-  item_font = "Aurora Bold 26"
+  item_font = "Aurora Bold 22"
   item_color = "#AFC6E0"
   selected_item_color = "#FFFFFF"
 
-  icon_width = 40
-  icon_height = 40
+  icon_width = 36
+  icon_height = 36
   item_icon_space = 18
-  item_height = 58
+  item_height = 40
   item_padding = 0
-  item_spacing = 8
+  item_spacing = 24
 
+  item_pixmap_style = "item_*.png"
   selected_item_pixmap_style = "select_*.png"
   scrollbar = false
 }
 
 + label {
   left = 7%
-  top = 7.2%
+  top = 7%
   width = 60%
   height = 60
   text = "AURORA"
@@ -43,11 +44,11 @@ terminal-border: "0"
 }
 
 + label {
-  left = 7.3%
-  top = 15.6%
+  left = 7%
+  top = 16%
   width = 52%
   height = 26
-  text = "{{DESIGN}}  •  MULTIBOOT"
+  text = "{{DESIGN}}  /  MULTIBOOT"
   font = "Aurora Regular 16"
   color = "#6FE3D0"
   align = "left"
@@ -56,8 +57,8 @@ terminal-border: "0"
 + progress_bar {
   id = "__timeout__"
   left = 7%
-  top = 87.8%
-  width = 42%
+  top = 88%
+  width = 50%
   height = 26
   fg_color = "#3F998F"
   bg_color = "#122238"
@@ -68,9 +69,9 @@ terminal-border: "0"
 }
 
 + hbox {
-  left = 7%
-  top = 93.6%
-  width = 70%
+  left = 30%
+  top = 94%
+  width = 62%
   height = 26
   + label {
     text = "@VTOY_HOTKEY_TIP@"
@@ -82,7 +83,7 @@ terminal-border: "0"
 
 + hbox {
   left = 89%
-  top = 3.2%
+  top = 3%
   width = 9%
   height = 26
   + label {
