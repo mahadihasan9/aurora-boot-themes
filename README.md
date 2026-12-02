@@ -181,13 +181,14 @@ operating system.
 1. Copy every design you want to the USB drive:
 
    ```bash
-   cp -r themes/aurora-* /media/$USER/Ventoy/ventoy/theme/
+   mkdir -p /media/$USER/Ventoy/ventoy/themes
+   cp -r themes/aurora-* /media/$USER/Ventoy/ventoy/themes/
    ```
 
    The result looks like this:
 
    ```
-   /media/$USER/Ventoy/ventoy/theme/
+   /media/$USER/Ventoy/ventoy/themes/
    ├── aurora-lakeside/
    ├── aurora-night-code/
    ├── aurora-guardian/
@@ -203,55 +204,55 @@ operating system.
    {
      "theme": {
        "file": [
-         "/ventoy/theme/aurora-lakeside/theme.txt",
-         "/ventoy/theme/aurora-night-code/theme.txt",
-         "/ventoy/theme/aurora-guardian/theme.txt",
-         "/ventoy/theme/aurora-starbound/theme.txt",
-         "/ventoy/theme/aurora-noir/theme.txt",
-         "/ventoy/theme/aurora-city-lights/theme.txt",
-         "/ventoy/theme/aurora-onsen/theme.txt",
-         "/ventoy/theme/aurora-katana/theme.txt",
-         "/ventoy/theme/aurora-sparks/theme.txt",
-         "/ventoy/theme/aurora-dawnstreak/theme.txt",
-         "/ventoy/theme/aurora-blossom/theme.txt",
-         "/ventoy/theme/aurora-chika/theme.txt",
-         "/ventoy/theme/aurora-chisa/theme.txt",
-         "/ventoy/theme/aurora-evanescia/theme.txt",
-         "/ventoy/theme/aurora-firefly/theme.txt",
-         "/ventoy/theme/aurora-neon-city/theme.txt",
-         "/ventoy/theme/aurora-victory/theme.txt",
-         "/ventoy/theme/aurora-victory-2/theme.txt",
-         "/ventoy/theme/aurora-miku/theme.txt",
-         "/ventoy/theme/aurora-kizuna/theme.txt",
-         "/ventoy/theme/aurora-crimson/theme.txt",
-         "/ventoy/theme/aurora-enchant/theme.txt",
-         "/ventoy/theme/aurora-autumn/theme.txt",
-         "/ventoy/theme/aurora-raiden/theme.txt",
-         "/ventoy/theme/aurora-rappa/theme.txt",
-         "/ventoy/theme/aurora-marina/theme.txt",
-         "/ventoy/theme/aurora-graffiti/theme.txt",
-         "/ventoy/theme/aurora-fangyi/theme.txt",
-         "/ventoy/theme/aurora-fangyi-2/theme.txt",
-         "/ventoy/theme/aurora-azure/theme.txt",
-         "/ventoy/theme/aurora-nami/theme.txt",
-         "/ventoy/theme/aurora-olive/theme.txt",
-         "/ventoy/theme/aurora-momiji/theme.txt",
-         "/ventoy/theme/aurora-sailor/theme.txt",
-         "/ventoy/theme/aurora-lucia/theme.txt"
+         "/ventoy/themes/aurora-lakeside/theme.txt",
+         "/ventoy/themes/aurora-night-code/theme.txt",
+         "/ventoy/themes/aurora-guardian/theme.txt",
+         "/ventoy/themes/aurora-starbound/theme.txt",
+         "/ventoy/themes/aurora-noir/theme.txt",
+         "/ventoy/themes/aurora-city-lights/theme.txt",
+         "/ventoy/themes/aurora-onsen/theme.txt",
+         "/ventoy/themes/aurora-katana/theme.txt",
+         "/ventoy/themes/aurora-sparks/theme.txt",
+         "/ventoy/themes/aurora-dawnstreak/theme.txt",
+         "/ventoy/themes/aurora-blossom/theme.txt",
+         "/ventoy/themes/aurora-chika/theme.txt",
+         "/ventoy/themes/aurora-chisa/theme.txt",
+         "/ventoy/themes/aurora-evanescia/theme.txt",
+         "/ventoy/themes/aurora-firefly/theme.txt",
+         "/ventoy/themes/aurora-neon-city/theme.txt",
+         "/ventoy/themes/aurora-victory/theme.txt",
+         "/ventoy/themes/aurora-victory-2/theme.txt",
+         "/ventoy/themes/aurora-miku/theme.txt",
+         "/ventoy/themes/aurora-kizuna/theme.txt",
+         "/ventoy/themes/aurora-crimson/theme.txt",
+         "/ventoy/themes/aurora-enchant/theme.txt",
+         "/ventoy/themes/aurora-autumn/theme.txt",
+         "/ventoy/themes/aurora-raiden/theme.txt",
+         "/ventoy/themes/aurora-rappa/theme.txt",
+         "/ventoy/themes/aurora-marina/theme.txt",
+         "/ventoy/themes/aurora-graffiti/theme.txt",
+         "/ventoy/themes/aurora-fangyi/theme.txt",
+         "/ventoy/themes/aurora-fangyi-2/theme.txt",
+         "/ventoy/themes/aurora-azure/theme.txt",
+         "/ventoy/themes/aurora-nami/theme.txt",
+         "/ventoy/themes/aurora-olive/theme.txt",
+         "/ventoy/themes/aurora-momiji/theme.txt",
+         "/ventoy/themes/aurora-sailor/theme.txt",
+         "/ventoy/themes/aurora-lucia/theme.txt"
        ],
-       "default_file": 0,
        "fonts": [
-         "/ventoy/theme/aurora-lakeside/aurora-bold-22.pf2",
-         "/ventoy/theme/aurora-lakeside/aurora-bold-44.pf2",
-         "/ventoy/theme/aurora-lakeside/aurora-mono-18.pf2",
-         "/ventoy/theme/aurora-lakeside/aurora-regular-16.pf2"
+         "/ventoy/themes/aurora-lakeside/aurora-bold-22.pf2",
+         "/ventoy/themes/aurora-lakeside/aurora-bold-44.pf2",
+         "/ventoy/themes/aurora-lakeside/aurora-mono-18.pf2",
+         "/ventoy/themes/aurora-lakeside/aurora-regular-16.pf2"
        ]
      }
    }
    ```
 
-   `default_file: 0` selects a random design on every boot. Set it to `1`–`35`
-   to pin one design; Ventoy counts the list from `1`.
+   With `default_file` omitted, Ventoy randomly selects a design on every
+   boot. To pin one design instead, set it to `1`–`35`; Ventoy counts the list
+   from `1`.
 
    Ventoy does not scan the theme folder for fonts, so the `fonts` array is
    required. All designs ship identical font files; listing one design's
@@ -265,7 +266,8 @@ operating system.
    mode, where a graphical theme cannot appear.
 
 3. Boot the USB drive. Press **F5 → Tools → Theme Select** to switch designs
-   immediately. The choice is temporary; the next boot follows `default_file`.
+   immediately. The choice is temporary; the next boot randomly selects a
+   design from the list.
 
 You can also open the same file with **VentoyPlugson**, which validates the
 JSON before saving. The installer is not needed for Ventoy.
@@ -274,7 +276,7 @@ JSON before saving. The installer is not needed for Ventoy.
 
 GRUB's theme engine supports a static `desktop-image` only, so the menu cannot
 animate while it waits for input. Ventoy behaves the same way. To vary the
-design, use Ventoy's `theme.file` array with `default_file: 0` for a random
+design, use Ventoy's `theme.file` array and omit `default_file` for a random
 design on every boot, press **F5 → Tools → Theme Select** for an instant manual
 switch, or run `sudo ./install-grub.sh random` on a GRUB system to rotate
 designs between boots. The menu itself remains static until a design is loaded.
