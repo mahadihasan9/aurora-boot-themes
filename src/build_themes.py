@@ -24,6 +24,30 @@ DESIGNS = [
     ("aurora-starbound", "STARBOUND", "backgrounds/04-elf.png"),
     ("aurora-noir", "NOIR", "backgrounds/05-noir.png"),
     ("aurora-city-lights", "CITY LIGHTS", "backgrounds/06-urban.png"),
+    ("aurora-onsen", "ONSEN", "backgrounds/07-onsen.png"),
+    ("aurora-katana", "KATANA", "backgrounds/08-katana.png"),
+    ("aurora-sparks", "SPARKS", "backgrounds/09-sparks.png"),
+    ("aurora-dawnstreak", "DAWNSTREAK", "backgrounds/10-dawnstreak.png"),
+    ("aurora-blossom", "BLOSSOM", "backgrounds/11-blossom.png"),
+    ("aurora-chika", "CHIKA", "backgrounds/12-chika.png"),
+    ("aurora-chisa", "CHISA", "backgrounds/13-chisa.png"),
+    ("aurora-evanescia", "EVANESCIA", "backgrounds/14-evanescia.png"),
+    ("aurora-firefly", "FIREFLY", "backgrounds/15-firefly.png"),
+    ("aurora-neon-city", "NEON CITY", "backgrounds/16-neon-city.png"),
+    ("aurora-victory", "VICTORY", "backgrounds/17-victory.png"),
+    ("aurora-victory-2", "VICTORY II", "backgrounds/18-victory-2.png"),
+    ("aurora-miku", "MIKU", "backgrounds/19-miku.png"),
+    ("aurora-kizuna", "KIZUNA", "backgrounds/20-kizuna.png"),
+    ("aurora-crimson", "CRIMSON", "backgrounds/21-crimson.png"),
+    ("aurora-enchant", "ENCHANT", "backgrounds/22-enchant.png"),
+    ("aurora-autumn", "AUTUMN", "backgrounds/23-autumn.png"),
+    ("aurora-raiden", "RAIDEN", "backgrounds/24-raiden.png"),
+    ("aurora-rappa", "RAPPA", "backgrounds/25-rappa.png"),
+    ("aurora-marina", "MARINA", "backgrounds/26-marina.png"),
+    ("aurora-graffiti", "GRAFFITI", "backgrounds/27-graffiti.png"),
+    ("aurora-fangyi", "FANGYI", "backgrounds/28-fangyi.png"),
+    ("aurora-fangyi-2", "FANGYI II", "backgrounds/29-fangyi-2.png"),
+    ("aurora-azure", "AZURE", "backgrounds/30-azure.png"),
 ]
 
 ENTRIES = [
@@ -97,11 +121,12 @@ def build_preview(background: Path, display: str, out: Path) -> None:
 
 def build_wallpaper_sheet() -> None:
     files = [ROOT / item[2] for item in DESIGNS]
-    cw, ch = 640, 360
-    sheet = Image.new("RGB", (cw * 3, ch * 2), (4, 7, 13))
+    cw, ch, cols = 320, 180, 5
+    rows = (len(files) + cols - 1) // cols
+    sheet = Image.new("RGB", (cw * cols, ch * rows), (4, 7, 13))
     for i, path in enumerate(files):
         im = Image.open(path).convert("RGB").resize((cw, ch), Image.LANCZOS)
-        sheet.paste(im, ((i % 3) * cw, (i // 3) * ch))
+        sheet.paste(im, ((i % cols) * cw, (i // cols) * ch))
     DOCS.mkdir(parents=True, exist_ok=True)
     sheet.save(DOCS / "wallpapers.jpg", quality=90, optimize=True)
     print("wrote docs/wallpapers.jpg")
@@ -109,11 +134,12 @@ def build_wallpaper_sheet() -> None:
 
 def build_gallery_sheet() -> None:
     files = [PREVIEWS / f"{item[0]}.jpg" for item in DESIGNS]
-    cw, ch = 512, 384
-    sheet = Image.new("RGB", (cw * 3, ch * 2), (4, 7, 13))
+    cw, ch, cols = 320, 240, 5
+    rows = (len(files) + cols - 1) // cols
+    sheet = Image.new("RGB", (cw * cols, ch * rows), (4, 7, 13))
     for i, path in enumerate(files):
         im = Image.open(path).convert("RGB").resize((cw, ch), Image.LANCZOS)
-        sheet.paste(im, ((i % 3) * cw, (i // 3) * ch))
+        sheet.paste(im, ((i % cols) * cw, (i // cols) * ch))
     DOCS.mkdir(parents=True, exist_ok=True)
     sheet.save(DOCS / "gallery.jpg", quality=90, optimize=True)
     print("wrote docs/gallery.jpg")
