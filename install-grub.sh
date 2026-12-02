@@ -8,6 +8,12 @@ GRUB_DEFAULT="/etc/default/grub"
 THEME_ROOT="/boot/grub/themes"
 DEST="$THEME_ROOT/aurora"
 OLD_THEME="$THEME_ROOT/aurora.previous"
+POOL="$THEME_ROOT/aurora-pool"
+POOL_OLD="$THEME_ROOT/aurora-pool.previous"
+RANDOM_CFG="/etc/grub.d/39_aurora_random"
+RANDOM_HELPER="/usr/local/sbin/aurora-random-theme"
+RANDOM_UNIT="/etc/systemd/system/aurora-random-theme.service"
+GRUBENV="/boot/grub/grubenv"
 BACKUP_DIR="/var/backups/aurora-boot-themes"
 
 if [[ -t 1 ]]; then
@@ -23,10 +29,16 @@ warn() { printf '%s\n' "${C_YELLOW}!${C_RESET} $*" >&2; }
 die()  { printf '%s\n' "${C_RED}x${C_RESET} $*" >&2; exit 1; }
 
 STAGE=""
+POOL_STAGE=""
 TRASH=""
 CFG_BACKUP=""
+GRUBENV_BACKUP=""
 CONFIG_TMP=""
 DEST_INSTALLED=0
+RANDOM_INSTALLED=0
+RANDOM_REMOVED=0
+RANDOM_BACKUP=""
+POOL_OLD_MOVED=0
 ROLLBACK_NEEDED=0
 
 cleanup() {
@@ -54,6 +66,52 @@ cleanup() {
     if [[ -n "$CFG_BACKUP" && -f "$CFG_BACKUP" ]]; then
       cp -a -- "$CFG_BACKUP" "$GRUB_DEFAULT"
     fi
+    if (( RANDOM_INSTALLED )); then
+      systemctl disable --now aurora-random-theme.service >/dev/null 2>&1 || true
+      rm -f -- "$RANDOM_CFG" "$RANDOM_HELPER" "$RANDOM_UNIT"
+      systemctl daemon-reload >/dev/null 2>&1 || true
+      if [[ -d "$POOL" ]]; then
+        rm -rf -- "$POOL"
+      fi
+      if [[ -n "$GRUBENV_BACKUP" && -f "$GRUBENV_BACKUP" && -f "$GRUBENV" ]]; then
+        cp -a -- "$GRUBENV_BACKUP" "$GRUBENV"
+      fi
+    fi
+    if (( POOL_OLD_MOVED )) && [[ -d "$POOL_OLD" ]]; then
+      if [[ -d "$POOL" ]]; then
+        rm -rf -- "$POOL"
+      fi
+      mv -- "$POOL_OLD" "$POOL"
+    fi
+    if [[ -n "$RANDOM_BACKUP" && -d "$RANDOM_BACKUP" ]]; then
+      if [[ -d "$RANDOM_BACKUP/pool" ]]; then
+        if [[ -d "$POOL" ]]; then
+          rm -rf -- "$POOL"
+        fi
+        mv -- "$RANDOM_BACKUP/pool" "$POOL"
+      fi
+      if [[ -f "$RANDOM_BACKUP/aurora-random-theme.service" ]]; then
+        cp -a -- "$RANDOM_BACKUP/aurora-random-theme.service" "$RANDOM_UNIT"
+      fi
+      if [[ -f "$RANDOM_BACKUP/39_aurora_random" ]]; then
+        cp -a -- "$RANDOM_BACKUP/39_aurora_random" "$RANDOM_CFG"
+      fi
+      if [[ -f "$RANDOM_BACKUP/aurora-random-theme" ]]; then
+        cp -a -- "$RANDOM_BACKUP/aurora-random-theme" "$RANDOM_HELPER"
+      fi
+      if [[ -f "$RANDOM_BACKUP/grubenv" && -f "$GRUBENV" ]]; then
+        cp -a -- "$RANDOM_BACKUP/grubenv" "$GRUBENV"
+      fi
+      systemctl daemon-reload >/dev/null 2>&1 || true
+      if [[ -f "$RANDOM_UNIT" ]]; then
+        systemctl enable aurora-random-theme.service >/dev/null 2>&1 || true
+      fi
+      rm -rf -- "$RANDOM_BACKUP"
+      RANDOM_BACKUP=""
+    fi
+    if [[ -n "$POOL_STAGE" && -d "$POOL_STAGE" ]]; then
+      rm -rf -- "$POOL_STAGE"
+    fi
     if [[ -n "${UPDATE_GRUB[*]:-}" ]]; then
       "${UPDATE_GRUB[@]}" >/dev/null 2>&1
     fi
@@ -61,6 +119,12 @@ cleanup() {
   fi
   if [[ -n "$STAGE" && -d "$STAGE" ]]; then
     rm -rf -- "$STAGE"
+  fi
+  if [[ -n "$POOL_STAGE" && -d "$POOL_STAGE" ]]; then
+    rm -rf -- "$POOL_STAGE"
+  fi
+  if [[ -n "$RANDOM_BACKUP" && -d "$RANDOM_BACKUP" ]]; then
+    rm -rf -- "$RANDOM_BACKUP"
   fi
   exit "$code"
 }
@@ -72,6 +136,7 @@ usage() {
 ${C_BOLD}AURORA boot themes - GRUB installer${C_RESET}
 
   sudo ./install-grub.sh                 choose a design interactively
+  sudo ./install-grub.sh random          a different design at every boot
   sudo ./install-grub.sh aurora-lakeside install one design
   sudo ./install-grub.sh --list          list designs
   sudo ./install-grub.sh --uninstall     remove Aurora from GRUB
@@ -80,6 +145,9 @@ The installer validates every file before touching the system. It backs up
 /etc/default/grub, keeps the previous Aurora theme, and restores everything
 if update-grub fails. It never formats disks, never deletes unrelated files
 and never edits other boot entries.
+
+Random mode installs every design and adds a small systemd unit that picks a
+new design for each boot, with no animation inside the GRUB menu itself.
 EOF
 }
 
@@ -175,10 +243,12 @@ validate_theme_dir() {
   fi
 
   local font_name
+  local -a theme_files=("$theme")
+  [[ -f "$dir/theme-grub.txt" ]] && theme_files+=("$dir/theme-grub.txt")
   while IFS= read -r font_name; do
     [[ -z "$font_name" ]] && continue
     font_has_name "$font_name" "$dir"/*.pf2 || die "Font not found: $font_name"
-  done < <(sed -n 's/.*\(item_font\|terminal-font\|font\)[[:space:]]*[:=][[:space:]]*"\([^"]*\)".*/\2/p' "$theme" "$dir/theme-grub.txt")
+  done < <(sed -n 's/.*\(item_font\|terminal-font\|font\)[[:space:]]*[:=][[:space:]]*"\([^"]*\)".*/\2/p' "${theme_files[@]}")
 
   bg="$(sed -n 's/^desktop-image:[[:space:]]*"\([^"]*\)".*/\1/p' "$theme" | head -n 1)"
   [[ -n "$bg" && -f "$dir/$bg" ]] || die "desktop-image file missing in $dir"
@@ -220,6 +290,120 @@ check_space() {
   available="$(df -Pk "$THEME_ROOT" | awk 'NR==2 {print $4}')"
   if [[ -n "$available" ]] && (( available < 20480 )); then
     die "Not enough free space on the boot filesystem (need about 20 MB)."
+  fi
+}
+
+check_space_random() {
+  local available needed
+  available="$(df -Pk "$THEME_ROOT" | awk 'NR==2 {print $4}')"
+  needed="$(( $(du -sk "$THEMES" | awk '{print $1}') + 30720 ))"
+  if [[ -n "$available" ]] && (( available < needed )); then
+    die "Not enough free space on the boot filesystem (need about $(( (needed + 1023) / 1024 )) MB)."
+  fi
+}
+
+need_random_tools() {
+  local tool
+  for tool in grub-editenv grub-mkrelpath systemctl shuf; do
+    command -v "$tool" >/dev/null 2>&1 || die "$tool is required for random mode but was not found."
+  done
+  [[ -f "$GRUBENV" ]] || die "$GRUBENV not found. Random mode needs the GRUB environment block."
+}
+
+stage_design() {
+  local src="$1" stage="$2"
+  mkdir -p -- "$stage"
+  cp -a -- "$src/background.png" "$src/icons" "$stage/"
+  cp -a -- "$src"/item_*.png "$stage/"
+  cp -a -- "$src"/select_*.png "$stage/"
+  cp -a -- "$src"/terminal_box_*.png "$stage/"
+  cp -a -- "$src"/*.pf2 "$stage/"
+  cp -a -- "$src/theme-grub.txt" "$stage/theme.txt"
+  printf '%s\n' "aurora-boot-themes" >"$stage/.aurora-marker"
+  validate_theme_dir "$stage"
+}
+
+install_base_theme() {
+  local src="$1"
+  if [[ -L "$DEST" ]]; then
+    die "Refusing to work on a symlink: $DEST"
+  fi
+  if [[ -d "$DEST" ]]; then
+    if [[ -f "$DEST/.aurora-marker" ]] || grep -q 'AURORA' "$DEST/theme.txt" 2>/dev/null; then
+      :
+    else
+      die "Refusing to replace a theme that was not installed by Aurora: $DEST
+Move it away first. Nothing was changed."
+    fi
+  fi
+
+  STAGE="$(mktemp -d "$THEME_ROOT/.aurora-stage.XXXXXX")"
+  stage_design "$src" "$STAGE"
+
+  if [[ -d "$DEST" ]]; then
+    if [[ -L "$OLD_THEME" ]]; then
+      die "Refusing to work on a symlink: $OLD_THEME"
+    fi
+    if [[ -e "$OLD_THEME" ]]; then
+      rm -rf -- "$OLD_THEME"
+    fi
+    mv -- "$DEST" "$OLD_THEME"
+  fi
+  mv -- "$STAGE" "$DEST"
+  STAGE=""
+  DEST_INSTALLED=1
+}
+
+random_backup_init() {
+  if [[ -z "$RANDOM_BACKUP" ]]; then
+    RANDOM_BACKUP="$(mktemp -d "$THEME_ROOT/.aurora-random.XXXXXX")"
+    chmod 700 -- "$RANDOM_BACKUP"
+  fi
+}
+
+discard_random_backup() {
+  if [[ -n "$RANDOM_BACKUP" && -d "$RANDOM_BACKUP" ]]; then
+    rm -rf -- "$RANDOM_BACKUP"
+  fi
+  RANDOM_BACKUP=""
+}
+
+deactivate_random_mode() {
+  local changed=0
+  if [[ -f "$RANDOM_UNIT" ]]; then
+    random_backup_init
+    systemctl disable --now aurora-random-theme.service >/dev/null 2>&1 || true
+    cp -a -- "$RANDOM_UNIT" "$RANDOM_BACKUP/"
+    rm -f -- "$RANDOM_UNIT"
+    changed=1
+  fi
+  if [[ -f "$RANDOM_CFG" ]]; then
+    random_backup_init
+    cp -a -- "$RANDOM_CFG" "$RANDOM_BACKUP/"
+    rm -f -- "$RANDOM_CFG"
+    changed=1
+  fi
+  if [[ -f "$RANDOM_HELPER" ]]; then
+    random_backup_init
+    cp -a -- "$RANDOM_HELPER" "$RANDOM_BACKUP/"
+    rm -f -- "$RANDOM_HELPER"
+    changed=1
+  fi
+  if [[ -d "$POOL" ]]; then
+    random_backup_init
+    mv -- "$POOL" "$RANDOM_BACKUP/pool"
+    changed=1
+  fi
+  if [[ -f "$GRUBENV" ]] && grub-editenv "$GRUBENV" list 2>/dev/null | grep -q '^aurora_'; then
+    random_backup_init
+    cp -a -- "$GRUBENV" "$RANDOM_BACKUP/grubenv"
+    grub-editenv "$GRUBENV" unset aurora_theme aurora_random >/dev/null 2>&1 || true
+    changed=1
+  fi
+  if (( changed )); then
+    systemctl daemon-reload >/dev/null 2>&1 || true
+    RANDOM_REMOVED=1
+    info "Random rotation was turned off."
   fi
 }
 
@@ -284,56 +468,135 @@ install_design() {
   validate_theme_dir "$src"
   check_space
 
-  if [[ -L "$DEST" ]]; then
-    die "Refusing to work on a symlink: $DEST"
-  fi
-  if [[ -d "$DEST" ]]; then
-    if [[ -f "$DEST/.aurora-marker" ]] || grep -q 'AURORA' "$DEST/theme.txt" 2>/dev/null; then
-      :
-    else
-      die "Refusing to replace a theme that was not installed by Aurora: $DEST
-Move it away first. Nothing was changed."
-    fi
-  fi
-
   info "Preparing $slug..."
-  STAGE="$(mktemp -d "$THEME_ROOT/.aurora-stage.XXXXXX")"
-  cp -a -- "$src/background.png" "$src/icons" "$STAGE/"
-  cp -a -- "$src"/item_*.png "$STAGE/"
-  cp -a -- "$src"/select_*.png "$STAGE/"
-  cp -a -- "$src"/terminal_box_*.png "$STAGE/"
-  cp -a -- "$src"/*.pf2 "$STAGE/"
-  cp -a -- "$src/theme-grub.txt" "$STAGE/theme.txt"
-  printf '%s\n' "aurora-boot-themes" >"$STAGE/.aurora-marker"
-  validate_theme_dir "$STAGE"
-
   backup_config
   info "Backup of /etc/default/grub: $CFG_BACKUP"
 
   ROLLBACK_NEEDED=1
-  if [[ -d "$DEST" ]]; then
-    if [[ -L "$OLD_THEME" ]]; then
-      die "Refusing to work on a symlink: $OLD_THEME"
-    fi
-    if [[ -e "$OLD_THEME" ]]; then
-      rm -rf -- "$OLD_THEME"
-    fi
-    mv -- "$DEST" "$OLD_THEME"
-  fi
-  mv -- "$STAGE" "$DEST"
-  STAGE=""
-  DEST_INSTALLED=1
-
+  install_base_theme "$src"
+  deactivate_random_mode
   write_grub_config install
   run_update_grub
 
   ROLLBACK_NEEDED=0
+  discard_random_backup
   ok "Aurora ($slug) is now the GRUB theme."
   printf '   Reboot to see it.\n'
   printf '   Config backup: %s\n' "$CFG_BACKUP"
   if [[ -d "$OLD_THEME" ]]; then
     printf '   Previous Aurora theme kept at: %s\n' "$OLD_THEME"
   fi
+}
+
+install_random() {
+  local src slug base count=0
+  need_grub
+  need_random_tools
+  check_console_terminal
+  check_space_random
+
+  for src in "$THEMES"/aurora-*; do
+    [[ -d "$src" ]] || continue
+    [[ -f "$src/theme-grub.txt" ]] || die "theme-grub.txt missing in $src"
+  done
+
+  info "Validating every design..."
+  POOL_STAGE="$(mktemp -d "$THEME_ROOT/.aurora-pool.XXXXXX")"
+  for src in "$THEMES"/aurora-*; do
+    [[ -d "$src" ]] || continue
+    slug="$(basename -- "$src")"
+    stage_design "$src" "$POOL_STAGE/$slug"
+    count=$((count + 1))
+  done
+  (( count > 0 )) || die "No designs found in $THEMES"
+
+  base="$(find "$POOL_STAGE" -mindepth 1 -maxdepth 1 -type d | sort | shuf -n 1)"
+  [[ -n "$base" ]] || die "Could not prepare the design pool."
+  base="$THEMES/$(basename -- "$base")"
+  [[ -d "$base" ]] || die "Could not prepare the base design."
+  info "Installing $count designs for random rotation..."
+
+  backup_config
+  info "Backup of /etc/default/grub: $CFG_BACKUP"
+  GRUBENV_BACKUP="$BACKUP_DIR/grubenv.$(date +%Y%m%d-%H%M%S)-$$"
+  cp -a -- "$GRUBENV" "$GRUBENV_BACKUP"
+
+  ROLLBACK_NEEDED=1
+  install_base_theme "$base"
+
+  if [[ -d "$POOL" ]]; then
+    rm -rf -- "$POOL_OLD"
+    mv -- "$POOL" "$POOL_OLD"
+    POOL_OLD_MOVED=1
+  fi
+  mv -- "$POOL_STAGE" "$POOL"
+  POOL_STAGE=""
+  RANDOM_INSTALLED=1
+
+  cat >"$RANDOM_CFG" <<'EOF'
+#!/bin/sh
+cat <<'GRUB'
+if [ "$aurora_random" = 1 ]; then
+  if [ -n "$aurora_theme" ]; then
+    set theme=($root)$aurora_theme
+    export theme
+  fi
+fi
+GRUB
+EOF
+  chmod 755 -- "$RANDOM_CFG"
+
+  cat >"$RANDOM_HELPER" <<'EOF'
+#!/bin/bash
+set -euo pipefail
+pool="${AURORA_POOL:-/boot/grub/themes/aurora-pool}"
+block="${AURORA_GRUBENV:-/boot/grub/grubenv}"
+[[ -d "$pool" ]] || exit 0
+current=""
+if [[ -f "$block" ]]; then
+  current="$(grub-editenv "$block" list 2>/dev/null | sed -n 's/^aurora_theme=//p' || true)"
+fi
+current="${current%/theme.txt}"
+current="${current##*/}"
+slugs="$(find "$pool" -mindepth 1 -maxdepth 1 -type d -name 'aurora-*' -printf '%f\n' | sort)"
+[[ -n "$slugs" ]] || exit 0
+choices="$(printf '%s\n' "$slugs" | grep -v -F -x -- "$current" || true)"
+[[ -n "$choices" ]] || choices="$slugs"
+slug="$(printf '%s\n' "$choices" | shuf -n 1)"
+[[ -n "$slug" ]] || exit 0
+theme="$pool/$slug/theme.txt"
+[[ -f "$theme" ]] || exit 0
+path="$(grub-mkrelpath "$theme")"
+grub-editenv "$block" set aurora_theme="$path" aurora_random=1 || exit 0
+EOF
+  chmod 755 -- "$RANDOM_HELPER"
+
+  cat >"$RANDOM_UNIT" <<'EOF'
+[Unit]
+Description=Pick a random Aurora boot theme for the next boot
+After=local-fs.target
+RequiresMountsFor=/boot/grub
+
+[Service]
+Type=oneshot
+ExecStart=-/usr/local/sbin/aurora-random-theme
+
+[Install]
+WantedBy=multi-user.target
+EOF
+  chmod 644 -- "$RANDOM_UNIT"
+
+  systemctl daemon-reload
+  systemctl enable --now aurora-random-theme.service
+  write_grub_config install
+  run_update_grub
+
+  ROLLBACK_NEEDED=0
+  rm -rf -- "$POOL_OLD"
+  POOL_OLD_MOVED=0
+  ok "Aurora random mode is active with $count designs."
+  printf '   A new design is picked for every boot.\n'
+  printf '   Config backup: %s\n' "$CFG_BACKUP"
 }
 
 uninstall_theme() {
@@ -344,6 +607,13 @@ uninstall_theme() {
   fi
   if [[ ! -d "$DEST" ]]; then
     warn "Aurora is not installed at $DEST."
+    ROLLBACK_NEEDED=1
+    deactivate_random_mode
+    if (( RANDOM_REMOVED )); then
+      run_update_grub
+    fi
+    ROLLBACK_NEEDED=0
+    discard_random_backup
     return 0
   fi
   if [[ ! -f "$DEST/.aurora-marker" ]] && ! grep -q 'AURORA' "$DEST/theme.txt" 2>/dev/null; then
@@ -354,6 +624,7 @@ uninstall_theme() {
   info "Backup of /etc/default/grub: $CFG_BACKUP"
 
   ROLLBACK_NEEDED=1
+  deactivate_random_mode
   TRASH="$THEME_ROOT/.aurora-remove.$$"
   mv -- "$DEST" "$TRASH"
 
@@ -361,6 +632,7 @@ uninstall_theme() {
   run_update_grub
 
   ROLLBACK_NEEDED=0
+  discard_random_backup
   rm -rf -- "$TRASH"
   TRASH=""
   if [[ -d "$OLD_THEME" ]]; then
@@ -383,13 +655,18 @@ interactive_install() {
   fi
 
   printf '%s\n' "${C_BOLD}AURORA boot themes${C_RESET} - choose a design"
+  printf '  %2d) %-24s %s\n' 0 "random" "a different design at every boot"
   for i in "${!slugs[@]}"; do
     printf '  %2d) %-24s %s\n' "$((i + 1))" "${slugs[$i]}" "$(design_name "$THEMES/${slugs[$i]}")"
   done
   read -r -p "Design number (empty cancels): " choice || exit 1
   [[ -n "$choice" ]] || die "Cancelled. Nothing was changed."
   [[ "$choice" =~ ^[0-9]+$ ]] || die "Invalid choice: $choice"
-  (( choice >= 1 && choice <= ${#slugs[@]} )) || die "Invalid choice: $choice"
+  (( choice >= 0 && choice <= ${#slugs[@]} )) || die "Invalid choice: $choice"
+  if (( choice == 0 )); then
+    install_random
+    return 0
+  fi
   slug="${slugs[$((choice - 1))]}"
   install_design "$slug"
 }
@@ -406,6 +683,10 @@ main() {
       shift
       need_root --uninstall
       uninstall_theme
+      ;;
+    random|--random)
+      need_root random
+      install_random
       ;;
     "")
       need_root

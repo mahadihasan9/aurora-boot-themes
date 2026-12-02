@@ -21,6 +21,7 @@ Ubuntu, Debian and their derivatives.
 - Thirty complete designs, one wallpaper each
 - Ventoy-ready folders with fonts, icons and nine-slice images
 - A safe GRUB installer that validates first, backs up, and rolls back on failure
+- An optional random mode that shows a different design at every GRUB boot
 - 42 icons for Linux distributions, Windows, BSD, recovery and diagnostic tools
 - Four GRUB PF2 fonts, including a monospace console font
 - Percent-based layout that fits 1024×768 and 1080p screens
@@ -90,6 +91,7 @@ Ubuntu, Debian and their derivatives.
 - **Ventoy** 1.0.62 or newer for theme selection
 - **GRUB 2** on Linux Mint, Ubuntu, Debian or a derivative
 - `bash`, GNU coreutils and `sudo` for the GRUB installer
+- `systemd`, `grub-editenv` and `grub-mkrelpath` for random mode
 - A display mode of 1024×768 or higher. The layout is tuned for 1024×768;
   at 1080p it uses the same pixel sizes, so the text appears smaller
 
@@ -104,19 +106,33 @@ from the repository folder.
 sudo ./install-grub.sh
 ```
 
-It lists every design and asks for a number. To skip the menu:
+It lists every design, plus a random option, and asks for a number. To skip
+the menu:
 
 ```bash
 sudo ./install-grub.sh aurora-lakeside
+sudo ./install-grub.sh random
 sudo ./install-grub.sh --list
 ```
+
+`random` stores one copy of every design under
+`/boot/grub/themes/aurora-pool/` (about 100 MB, checked before installing) and
+enables the `aurora-random-theme` systemd unit. At each boot the unit picks a
+design for the next boot and never picks the one that was just used, so two
+consecutive boots always show different designs. The GRUB menu itself stays
+static while it waits for input.
+
+The unit also runs once during installation, so the first reboot already uses
+a randomly picked design. If the unit cannot run, GRUB falls back to the design
+stored in `/boot/grub/themes/aurora/`.
 
 The installer:
 
 1. Checks that GRUB, `/boot/grub`, `/etc/default/grub` and enough free space exist.
 2. Validates the chosen theme's background, fonts, icons, slices, fonts named
    in the theme file, and the theme syntax.
-3. Copies the theme to `/boot/grub/themes/aurora/`.
+3. Copies the theme to `/boot/grub/themes/aurora/`, or every design to
+   `/boot/grub/themes/aurora-pool/` in random mode.
 4. Backs up `/etc/default/grub` to `/var/backups/aurora-boot-themes/`.
 5. Sets `GRUB_THEME`, `GRUB_TIMEOUT_STYLE=menu`, raises `GRUB_TIMEOUT` to 10
    only if it was `0`, and sets `GRUB_GFXMODE=1920x1080,auto` only if it was unset.
@@ -133,8 +149,10 @@ sudo ./install-grub.sh --uninstall
 ```
 
 This removes `/boot/grub/themes/aurora/` and the `GRUB_THEME` line that points
-to it. Timeout and resolution settings are left as they are. If `update-grub`
-fails, the theme folder and configuration are restored.
+to it. Random mode is removed too: the design pool, the systemd unit, the
+`39_aurora_random` hook and its GRUB environment entries. Timeout and
+resolution settings are left as they are. If `update-grub` fails, the theme
+folder, random rotation and configuration are restored.
 
 ## Install on Ventoy
 
@@ -234,9 +252,10 @@ JSON before saving. The installer is not needed for Ventoy.
 
 GRUB's theme engine supports a static `desktop-image` only; it has no timer or
 slideshow for the menu. Ventoy cannot animate a theme background while the menu
-is waiting for input. The supported alternative is Ventoy's `theme.file` array:
-one theme file per design, with `default_file: 0` choosing a random design on
-each boot, and F5 for an instant manual switch.
+is waiting for input. The supported alternatives are Ventoy's `theme.file`
+array, with `default_file: 0` choosing a random design on each boot and F5 for
+an instant manual switch, and `sudo ./install-grub.sh random` on a GRUB system,
+which changes the design between boots but never while the menu is open.
 
 ## Safety
 
