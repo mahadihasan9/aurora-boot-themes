@@ -48,6 +48,11 @@ DESIGNS = [
     ("aurora-fangyi", "FANGYI", "backgrounds/28-fangyi.png"),
     ("aurora-fangyi-2", "FANGYI II", "backgrounds/29-fangyi-2.png"),
     ("aurora-azure", "AZURE", "backgrounds/30-azure.png"),
+    ("aurora-nami", "NAMI", "backgrounds/31-nami.png"),
+    ("aurora-olive", "OLIVE", "backgrounds/32-olive.png"),
+    ("aurora-momiji", "MOMIJI", "backgrounds/33-momiji.png"),
+    ("aurora-sailor", "SAILOR", "backgrounds/34-sailor.png"),
+    ("aurora-lucia", "LUCIA", "backgrounds/35-lucia.png"),
 ]
 
 ENTRIES = [
@@ -198,6 +203,25 @@ def build_gallery_sheet() -> None:
     print("wrote docs/gallery.jpg")
 
 
+def build_slideshow() -> None:
+    frames = []
+    for item in DESIGNS:
+        im = Image.open(PREVIEWS / f"{item[0]}.jpg").convert("RGB")
+        im = im.resize((640, 480), Image.LANCZOS)
+        frames.append(im.convert("P", palette=Image.ADAPTIVE, colors=96))
+    DOCS.mkdir(parents=True, exist_ok=True)
+    frames[0].save(
+        DOCS / "slideshow.gif",
+        save_all=True,
+        append_images=frames[1:],
+        duration=3000,
+        loop=0,
+        optimize=True,
+        disposal=1,
+    )
+    print("wrote docs/slideshow.gif")
+
+
 def build_theme(slug: str, display: str, source: str) -> None:
     dest = THEMES / slug
     if dest.exists():
@@ -225,6 +249,7 @@ def main() -> None:
         build_theme(slug, display, source)
     build_wallpaper_sheet()
     build_gallery_sheet()
+    build_slideshow()
 
 
 if __name__ == "__main__":

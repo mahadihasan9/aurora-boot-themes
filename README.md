@@ -1,16 +1,20 @@
 # Aurora Boot Themes
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-6FE3D0.svg)](LICENSE)
+[![Platform: Linux](https://img.shields.io/badge/platform-Linux-6FE3D0.svg)](#requirements)
+[![Ventoy: ready](https://img.shields.io/badge/Ventoy-ready-6FE3D0.svg)](https://www.ventoy.net/)
+[![GNU: GRUB 2](https://img.shields.io/badge/GNU-GRUB%202-6FE3D0.svg)](https://www.gnu.org/software/grub/)
+[![Designs: 35](https://img.shields.io/badge/designs-35-6FE3D0.svg)](#designs)
 
-![Aurora Boot Themes](docs/gallery.jpg)
+**Thirty-five anime-inspired boot designs for [Ventoy](https://www.ventoy.net/) and [GRUB 2](https://www.gnu.org/software/grub/).**
+Every design shares the same midnight-glass layout, teal highlights and crisp
+typography, but ships its own full-HD wallpaper and subtitle.
 
-Thirty anime-inspired boot designs for **Ventoy** and **GRUB 2**. Every design
-shares the same midnight-glass layout, teal highlights and crisp typography,
-but each one has its own full-HD wallpaper and subtitle.
+![Animated preview of every Aurora design](docs/slideshow.gif)
 
-The repository contains self-contained theme folders, ready to copy to a
-Ventoy drive, plus one small installer for the GRUB menu of Linux Mint,
-Ubuntu, Debian and their derivatives.
+Each design is a self-contained theme folder, ready to copy to a Ventoy drive.
+One small installer handles the GRUB menu on Linux Mint, Ubuntu, Debian and
+their derivatives.
 
 **Contents:** [Designs](#designs) · [GRUB install](#install-on-grub) ·
 [Ventoy install](#install-on-ventoy) · [Safety](#safety) ·
@@ -18,73 +22,86 @@ Ubuntu, Debian and their derivatives.
 
 ## Highlights
 
-- Thirty complete designs, one wallpaper each
+- **35 complete designs**, one full-HD wallpaper each
 - Ventoy-ready folders with fonts, icons and nine-slice images
 - A safe GRUB installer that validates first, backs up, and rolls back on failure
 - An optional random mode that shows a different design at every GRUB boot
 - 42 icons for Linux distributions, Windows, BSD, recovery and diagnostic tools
 - Four GRUB PF2 fonts, including a monospace console font
 - Percent-based layout that fits 1024×768 and 1080p screens
+- An animated GIF that previews the whole collection at a glance
 - In the repository and on Ventoy, every design stays in its own folder
 
 ## Designs
 
 <table>
   <tr>
-    <td align="center"><img src="previews/aurora-lakeside.jpg" width="300"><br><b>Lakeside</b><br><code>aurora-lakeside</code></td>
-    <td align="center"><img src="previews/aurora-night-code.jpg" width="300"><br><b>Night Code</b><br><code>aurora-night-code</code></td>
-    <td align="center"><img src="previews/aurora-guardian.jpg" width="300"><br><b>Guardian</b><br><code>aurora-guardian</code></td>
+    <td align="center"><img src="previews/aurora-lakeside.jpg" width="300" alt="Lakeside"><br><b>Lakeside</b><br><code>aurora-lakeside</code></td>
+    <td align="center"><img src="previews/aurora-night-code.jpg" width="300" alt="Night Code"><br><b>Night Code</b><br><code>aurora-night-code</code></td>
+    <td align="center"><img src="previews/aurora-guardian.jpg" width="300" alt="Guardian"><br><b>Guardian</b><br><code>aurora-guardian</code></td>
   </tr>
   <tr>
-    <td align="center"><img src="previews/aurora-starbound.jpg" width="300"><br><b>Starbound</b><br><code>aurora-starbound</code></td>
-    <td align="center"><img src="previews/aurora-noir.jpg" width="300"><br><b>Noir</b><br><code>aurora-noir</code></td>
-    <td align="center"><img src="previews/aurora-city-lights.jpg" width="300"><br><b>City Lights</b><br><code>aurora-city-lights</code></td>
+    <td align="center"><img src="previews/aurora-starbound.jpg" width="300" alt="Starbound"><br><b>Starbound</b><br><code>aurora-starbound</code></td>
+    <td align="center"><img src="previews/aurora-noir.jpg" width="300" alt="Noir"><br><b>Noir</b><br><code>aurora-noir</code></td>
+    <td align="center"><img src="previews/aurora-city-lights.jpg" width="300" alt="City Lights"><br><b>City Lights</b><br><code>aurora-city-lights</code></td>
   </tr>
   <tr>
-    <td align="center"><img src="previews/aurora-onsen.jpg" width="300"><br><b>Onsen</b><br><code>aurora-onsen</code></td>
-    <td align="center"><img src="previews/aurora-katana.jpg" width="300"><br><b>Katana</b><br><code>aurora-katana</code></td>
-    <td align="center"><img src="previews/aurora-sparks.jpg" width="300"><br><b>Sparks</b><br><code>aurora-sparks</code></td>
+    <td align="center"><img src="previews/aurora-onsen.jpg" width="300" alt="Onsen"><br><b>Onsen</b><br><code>aurora-onsen</code></td>
+    <td align="center"><img src="previews/aurora-katana.jpg" width="300" alt="Katana"><br><b>Katana</b><br><code>aurora-katana</code></td>
+    <td align="center"><img src="previews/aurora-sparks.jpg" width="300" alt="Sparks"><br><b>Sparks</b><br><code>aurora-sparks</code></td>
   </tr>
   <tr>
-    <td align="center"><img src="previews/aurora-dawnstreak.jpg" width="300"><br><b>Dawnstreak</b><br><code>aurora-dawnstreak</code></td>
-    <td align="center"><img src="previews/aurora-blossom.jpg" width="300"><br><b>Blossom</b><br><code>aurora-blossom</code></td>
-    <td align="center"><img src="previews/aurora-chika.jpg" width="300"><br><b>Chika</b><br><code>aurora-chika</code></td>
+    <td align="center"><img src="previews/aurora-dawnstreak.jpg" width="300" alt="Dawnstreak"><br><b>Dawnstreak</b><br><code>aurora-dawnstreak</code></td>
+    <td align="center"><img src="previews/aurora-blossom.jpg" width="300" alt="Blossom"><br><b>Blossom</b><br><code>aurora-blossom</code></td>
+    <td align="center"><img src="previews/aurora-chika.jpg" width="300" alt="Chika"><br><b>Chika</b><br><code>aurora-chika</code></td>
   </tr>
   <tr>
-    <td align="center"><img src="previews/aurora-chisa.jpg" width="300"><br><b>Chisa</b><br><code>aurora-chisa</code></td>
-    <td align="center"><img src="previews/aurora-evanescia.jpg" width="300"><br><b>Evanescia</b><br><code>aurora-evanescia</code></td>
-    <td align="center"><img src="previews/aurora-firefly.jpg" width="300"><br><b>Firefly</b><br><code>aurora-firefly</code></td>
+    <td align="center"><img src="previews/aurora-chisa.jpg" width="300" alt="Chisa"><br><b>Chisa</b><br><code>aurora-chisa</code></td>
+    <td align="center"><img src="previews/aurora-evanescia.jpg" width="300" alt="Evanescia"><br><b>Evanescia</b><br><code>aurora-evanescia</code></td>
+    <td align="center"><img src="previews/aurora-firefly.jpg" width="300" alt="Firefly"><br><b>Firefly</b><br><code>aurora-firefly</code></td>
   </tr>
   <tr>
-    <td align="center"><img src="previews/aurora-neon-city.jpg" width="300"><br><b>Neon City</b><br><code>aurora-neon-city</code></td>
-    <td align="center"><img src="previews/aurora-victory.jpg" width="300"><br><b>Victory</b><br><code>aurora-victory</code></td>
-    <td align="center"><img src="previews/aurora-victory-2.jpg" width="300"><br><b>Victory II</b><br><code>aurora-victory-2</code></td>
+    <td align="center"><img src="previews/aurora-neon-city.jpg" width="300" alt="Neon City"><br><b>Neon City</b><br><code>aurora-neon-city</code></td>
+    <td align="center"><img src="previews/aurora-victory.jpg" width="300" alt="Victory"><br><b>Victory</b><br><code>aurora-victory</code></td>
+    <td align="center"><img src="previews/aurora-victory-2.jpg" width="300" alt="Victory II"><br><b>Victory II</b><br><code>aurora-victory-2</code></td>
   </tr>
   <tr>
-    <td align="center"><img src="previews/aurora-miku.jpg" width="300"><br><b>Miku</b><br><code>aurora-miku</code></td>
-    <td align="center"><img src="previews/aurora-kizuna.jpg" width="300"><br><b>Kizuna</b><br><code>aurora-kizuna</code></td>
-    <td align="center"><img src="previews/aurora-crimson.jpg" width="300"><br><b>Crimson</b><br><code>aurora-crimson</code></td>
+    <td align="center"><img src="previews/aurora-miku.jpg" width="300" alt="Miku"><br><b>Miku</b><br><code>aurora-miku</code></td>
+    <td align="center"><img src="previews/aurora-kizuna.jpg" width="300" alt="Kizuna"><br><b>Kizuna</b><br><code>aurora-kizuna</code></td>
+    <td align="center"><img src="previews/aurora-crimson.jpg" width="300" alt="Crimson"><br><b>Crimson</b><br><code>aurora-crimson</code></td>
   </tr>
   <tr>
-    <td align="center"><img src="previews/aurora-enchant.jpg" width="300"><br><b>Enchant</b><br><code>aurora-enchant</code></td>
-    <td align="center"><img src="previews/aurora-autumn.jpg" width="300"><br><b>Autumn</b><br><code>aurora-autumn</code></td>
-    <td align="center"><img src="previews/aurora-raiden.jpg" width="300"><br><b>Raiden</b><br><code>aurora-raiden</code></td>
+    <td align="center"><img src="previews/aurora-enchant.jpg" width="300" alt="Enchant"><br><b>Enchant</b><br><code>aurora-enchant</code></td>
+    <td align="center"><img src="previews/aurora-autumn.jpg" width="300" alt="Autumn"><br><b>Autumn</b><br><code>aurora-autumn</code></td>
+    <td align="center"><img src="previews/aurora-raiden.jpg" width="300" alt="Raiden"><br><b>Raiden</b><br><code>aurora-raiden</code></td>
   </tr>
   <tr>
-    <td align="center"><img src="previews/aurora-rappa.jpg" width="300"><br><b>Rappa</b><br><code>aurora-rappa</code></td>
-    <td align="center"><img src="previews/aurora-marina.jpg" width="300"><br><b>Marina</b><br><code>aurora-marina</code></td>
-    <td align="center"><img src="previews/aurora-graffiti.jpg" width="300"><br><b>Graffiti</b><br><code>aurora-graffiti</code></td>
+    <td align="center"><img src="previews/aurora-rappa.jpg" width="300" alt="Rappa"><br><b>Rappa</b><br><code>aurora-rappa</code></td>
+    <td align="center"><img src="previews/aurora-marina.jpg" width="300" alt="Marina"><br><b>Marina</b><br><code>aurora-marina</code></td>
+    <td align="center"><img src="previews/aurora-graffiti.jpg" width="300" alt="Graffiti"><br><b>Graffiti</b><br><code>aurora-graffiti</code></td>
   </tr>
   <tr>
-    <td align="center"><img src="previews/aurora-fangyi.jpg" width="300"><br><b>Fangyi</b><br><code>aurora-fangyi</code></td>
-    <td align="center"><img src="previews/aurora-fangyi-2.jpg" width="300"><br><b>Fangyi II</b><br><code>aurora-fangyi-2</code></td>
-    <td align="center"><img src="previews/aurora-azure.jpg" width="300"><br><b>Azure</b><br><code>aurora-azure</code></td>
+    <td align="center"><img src="previews/aurora-fangyi.jpg" width="300" alt="Fangyi"><br><b>Fangyi</b><br><code>aurora-fangyi</code></td>
+    <td align="center"><img src="previews/aurora-fangyi-2.jpg" width="300" alt="Fangyi II"><br><b>Fangyi II</b><br><code>aurora-fangyi-2</code></td>
+    <td align="center"><img src="previews/aurora-azure.jpg" width="300" alt="Azure"><br><b>Azure</b><br><code>aurora-azure</code></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="previews/aurora-nami.jpg" width="300" alt="Nami"><br><b>Nami</b><br><code>aurora-nami</code></td>
+    <td align="center"><img src="previews/aurora-olive.jpg" width="300" alt="Olive"><br><b>Olive</b><br><code>aurora-olive</code></td>
+    <td align="center"><img src="previews/aurora-momiji.jpg" width="300" alt="Momiji"><br><b>Momiji</b><br><code>aurora-momiji</code></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="previews/aurora-sailor.jpg" width="300" alt="Sailor"><br><b>Sailor</b><br><code>aurora-sailor</code></td>
+    <td align="center"><img src="previews/aurora-lucia.jpg" width="300" alt="Lucia"><br><b>Lucia</b><br><code>aurora-lucia</code></td>
   </tr>
 </table>
 
 ### All wallpapers
 
 ![All wallpapers](docs/wallpapers.jpg)
+
+A static contact sheet of every rendered menu is also available in
+[`docs/gallery.jpg`](docs/gallery.jpg).
 
 ## Requirements
 
@@ -116,7 +133,7 @@ sudo ./install-grub.sh --list
 ```
 
 `random` stores one copy of every design under
-`/boot/grub/themes/aurora-pool/` (about 100 MB, checked before installing) and
+`/boot/grub/themes/aurora-pool/` (about 125 MB, checked before installing) and
 enables the `aurora-random-theme` systemd unit. At each boot the unit picks a
 design for the next boot and never picks the one that was just used, so two
 consecutive boots always show different designs. The GRUB menu itself stays
@@ -176,59 +193,64 @@ operating system.
    ├── aurora-guardian/
    ├── aurora-starbound/
    ├── aurora-noir/
-   └── aurora-city-lights/
+   └── ... one folder per design
    ```
 
 2. Add the theme files to `/media/$USER/Ventoy/ventoy/ventoy.json`. The file
    `ventoy.json.example` is a complete example:
 
    ```json
-   {
-     "theme": {
-       "file": [
-        "/ventoy/theme/aurora-lakeside/theme.txt",
-        "/ventoy/theme/aurora-night-code/theme.txt",
-        "/ventoy/theme/aurora-guardian/theme.txt",
-        "/ventoy/theme/aurora-starbound/theme.txt",
-        "/ventoy/theme/aurora-noir/theme.txt",
-        "/ventoy/theme/aurora-city-lights/theme.txt",
-        "/ventoy/theme/aurora-onsen/theme.txt",
-        "/ventoy/theme/aurora-katana/theme.txt",
-        "/ventoy/theme/aurora-sparks/theme.txt",
-        "/ventoy/theme/aurora-dawnstreak/theme.txt",
-        "/ventoy/theme/aurora-blossom/theme.txt",
-        "/ventoy/theme/aurora-chika/theme.txt",
-        "/ventoy/theme/aurora-chisa/theme.txt",
-        "/ventoy/theme/aurora-evanescia/theme.txt",
-        "/ventoy/theme/aurora-firefly/theme.txt",
-        "/ventoy/theme/aurora-neon-city/theme.txt",
-        "/ventoy/theme/aurora-victory/theme.txt",
-        "/ventoy/theme/aurora-victory-2/theme.txt",
-        "/ventoy/theme/aurora-miku/theme.txt",
-        "/ventoy/theme/aurora-kizuna/theme.txt",
-        "/ventoy/theme/aurora-crimson/theme.txt",
-        "/ventoy/theme/aurora-enchant/theme.txt",
-        "/ventoy/theme/aurora-autumn/theme.txt",
-        "/ventoy/theme/aurora-raiden/theme.txt",
-        "/ventoy/theme/aurora-rappa/theme.txt",
-        "/ventoy/theme/aurora-marina/theme.txt",
-        "/ventoy/theme/aurora-graffiti/theme.txt",
-        "/ventoy/theme/aurora-fangyi/theme.txt",
-        "/ventoy/theme/aurora-fangyi-2/theme.txt",
-        "/ventoy/theme/aurora-azure/theme.txt"
-      ],
-       "default_file": 0,
-       "fonts": [
-         "/ventoy/theme/aurora-lakeside/aurora-bold-22.pf2",
-         "/ventoy/theme/aurora-lakeside/aurora-bold-44.pf2",
-         "/ventoy/theme/aurora-lakeside/aurora-mono-18.pf2",
-         "/ventoy/theme/aurora-lakeside/aurora-regular-16.pf2"
-       ]
-     }
-   }
+{
+  "theme": {
+    "file": [
+      "/ventoy/theme/aurora-lakeside/theme.txt",
+      "/ventoy/theme/aurora-night-code/theme.txt",
+      "/ventoy/theme/aurora-guardian/theme.txt",
+      "/ventoy/theme/aurora-starbound/theme.txt",
+      "/ventoy/theme/aurora-noir/theme.txt",
+      "/ventoy/theme/aurora-city-lights/theme.txt",
+      "/ventoy/theme/aurora-onsen/theme.txt",
+      "/ventoy/theme/aurora-katana/theme.txt",
+      "/ventoy/theme/aurora-sparks/theme.txt",
+      "/ventoy/theme/aurora-dawnstreak/theme.txt",
+      "/ventoy/theme/aurora-blossom/theme.txt",
+      "/ventoy/theme/aurora-chika/theme.txt",
+      "/ventoy/theme/aurora-chisa/theme.txt",
+      "/ventoy/theme/aurora-evanescia/theme.txt",
+      "/ventoy/theme/aurora-firefly/theme.txt",
+      "/ventoy/theme/aurora-neon-city/theme.txt",
+      "/ventoy/theme/aurora-victory/theme.txt",
+      "/ventoy/theme/aurora-victory-2/theme.txt",
+      "/ventoy/theme/aurora-miku/theme.txt",
+      "/ventoy/theme/aurora-kizuna/theme.txt",
+      "/ventoy/theme/aurora-crimson/theme.txt",
+      "/ventoy/theme/aurora-enchant/theme.txt",
+      "/ventoy/theme/aurora-autumn/theme.txt",
+      "/ventoy/theme/aurora-raiden/theme.txt",
+      "/ventoy/theme/aurora-rappa/theme.txt",
+      "/ventoy/theme/aurora-marina/theme.txt",
+      "/ventoy/theme/aurora-graffiti/theme.txt",
+      "/ventoy/theme/aurora-fangyi/theme.txt",
+      "/ventoy/theme/aurora-fangyi-2/theme.txt",
+      "/ventoy/theme/aurora-azure/theme.txt",
+      "/ventoy/theme/aurora-nami/theme.txt",
+      "/ventoy/theme/aurora-olive/theme.txt",
+      "/ventoy/theme/aurora-momiji/theme.txt",
+      "/ventoy/theme/aurora-sailor/theme.txt",
+      "/ventoy/theme/aurora-lucia/theme.txt"
+    ],
+    "default_file": 0,
+    "fonts": [
+      "/ventoy/theme/aurora-lakeside/aurora-bold-22.pf2",
+      "/ventoy/theme/aurora-lakeside/aurora-bold-44.pf2",
+      "/ventoy/theme/aurora-lakeside/aurora-mono-18.pf2",
+      "/ventoy/theme/aurora-lakeside/aurora-regular-16.pf2"
+    ]
+  }
+}
    ```
 
-   `default_file: 0` selects a random design on every boot. Set it to `1`–`30`
+   `default_file: 0` selects a random design on every boot. Set it to `1`–`35`
    to pin one design; Ventoy counts the list from `1`.
 
    Ventoy does not scan the theme folder for fonts, so the `fonts` array is
@@ -248,14 +270,14 @@ operating system.
 You can also open the same file with **VentoyPlugson**, which validates the
 JSON before saving. The installer is not needed for Ventoy.
 
-### Why no timed slideshow?
+### Static menus, rotating designs
 
-GRUB's theme engine supports a static `desktop-image` only; it has no timer or
-slideshow for the menu. Ventoy cannot animate a theme background while the menu
-is waiting for input. The supported alternatives are Ventoy's `theme.file`
-array, with `default_file: 0` choosing a random design on each boot and F5 for
-an instant manual switch, and `sudo ./install-grub.sh random` on a GRUB system,
-which changes the design between boots but never while the menu is open.
+GRUB's theme engine supports a static `desktop-image` only, so the menu cannot
+animate while it waits for input. Ventoy behaves the same way. To vary the
+design, use Ventoy's `theme.file` array with `default_file: 0` for a random
+design on every boot, press **F5 → Tools → Theme Select** for an instant manual
+switch, or run `sudo ./install-grub.sh random` on a GRUB system to rotate
+designs between boots. The menu itself remains static until a design is loaded.
 
 ## Safety
 
@@ -331,7 +353,8 @@ python3 src/build_themes.py
 
 `make_assets.py` rebuilds icons and nine-slice images into `assets/`.
 `build_themes.py` copies the shared assets into every design, writes both theme
-files, and regenerates `previews/` and `docs/`.
+files, and regenerates `previews/`, the gallery, the wallpaper sheet and the
+animated README preview.
 
 Fonts can be rebuilt with `grub-mkfont`; the current files are:
 
@@ -363,7 +386,7 @@ aurora-boot-themes/
 │   └── slices/                  shared nine-slice source
 ├── backgrounds/                 processed 1920×1080 wallpapers
 ├── previews/                    one preview per design
-├── docs/                        gallery and wallpaper sheets
+├── docs/                        gallery, wallpaper sheet and animated preview
 ├── src/                         asset and theme generators
 ├── ventoy.json.example          ready-to-copy Ventoy configuration
 ├── LICENSE                      MIT
@@ -398,9 +421,9 @@ Check that `/etc/default/grub` contains:
 GRUB_THEME="/boot/grub/themes/aurora/theme.txt"
 ```
 
-Then run `sudo update-grub`. The installer validates the background, fonts and theme
-syntax before copying, so a missing file usually means the folder was edited
-later.
+Then run `sudo update-grub`. The installer validates the background, fonts and
+theme syntax before copying, so a missing file usually means the folder was
+edited later.
 
 **The installer says the folder was not created by Aurora.**
 `/boot/grub/themes/aurora` already exists and does not belong to this project.
