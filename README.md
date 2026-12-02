@@ -200,54 +200,54 @@ operating system.
    `ventoy.json.example` is a complete example:
 
    ```json
-{
-  "theme": {
-    "file": [
-      "/ventoy/theme/aurora-lakeside/theme.txt",
-      "/ventoy/theme/aurora-night-code/theme.txt",
-      "/ventoy/theme/aurora-guardian/theme.txt",
-      "/ventoy/theme/aurora-starbound/theme.txt",
-      "/ventoy/theme/aurora-noir/theme.txt",
-      "/ventoy/theme/aurora-city-lights/theme.txt",
-      "/ventoy/theme/aurora-onsen/theme.txt",
-      "/ventoy/theme/aurora-katana/theme.txt",
-      "/ventoy/theme/aurora-sparks/theme.txt",
-      "/ventoy/theme/aurora-dawnstreak/theme.txt",
-      "/ventoy/theme/aurora-blossom/theme.txt",
-      "/ventoy/theme/aurora-chika/theme.txt",
-      "/ventoy/theme/aurora-chisa/theme.txt",
-      "/ventoy/theme/aurora-evanescia/theme.txt",
-      "/ventoy/theme/aurora-firefly/theme.txt",
-      "/ventoy/theme/aurora-neon-city/theme.txt",
-      "/ventoy/theme/aurora-victory/theme.txt",
-      "/ventoy/theme/aurora-victory-2/theme.txt",
-      "/ventoy/theme/aurora-miku/theme.txt",
-      "/ventoy/theme/aurora-kizuna/theme.txt",
-      "/ventoy/theme/aurora-crimson/theme.txt",
-      "/ventoy/theme/aurora-enchant/theme.txt",
-      "/ventoy/theme/aurora-autumn/theme.txt",
-      "/ventoy/theme/aurora-raiden/theme.txt",
-      "/ventoy/theme/aurora-rappa/theme.txt",
-      "/ventoy/theme/aurora-marina/theme.txt",
-      "/ventoy/theme/aurora-graffiti/theme.txt",
-      "/ventoy/theme/aurora-fangyi/theme.txt",
-      "/ventoy/theme/aurora-fangyi-2/theme.txt",
-      "/ventoy/theme/aurora-azure/theme.txt",
-      "/ventoy/theme/aurora-nami/theme.txt",
-      "/ventoy/theme/aurora-olive/theme.txt",
-      "/ventoy/theme/aurora-momiji/theme.txt",
-      "/ventoy/theme/aurora-sailor/theme.txt",
-      "/ventoy/theme/aurora-lucia/theme.txt"
-    ],
-    "default_file": 0,
-    "fonts": [
-      "/ventoy/theme/aurora-lakeside/aurora-bold-22.pf2",
-      "/ventoy/theme/aurora-lakeside/aurora-bold-44.pf2",
-      "/ventoy/theme/aurora-lakeside/aurora-mono-18.pf2",
-      "/ventoy/theme/aurora-lakeside/aurora-regular-16.pf2"
-    ]
-  }
-}
+   {
+     "theme": {
+       "file": [
+         "/ventoy/theme/aurora-lakeside/theme.txt",
+         "/ventoy/theme/aurora-night-code/theme.txt",
+         "/ventoy/theme/aurora-guardian/theme.txt",
+         "/ventoy/theme/aurora-starbound/theme.txt",
+         "/ventoy/theme/aurora-noir/theme.txt",
+         "/ventoy/theme/aurora-city-lights/theme.txt",
+         "/ventoy/theme/aurora-onsen/theme.txt",
+         "/ventoy/theme/aurora-katana/theme.txt",
+         "/ventoy/theme/aurora-sparks/theme.txt",
+         "/ventoy/theme/aurora-dawnstreak/theme.txt",
+         "/ventoy/theme/aurora-blossom/theme.txt",
+         "/ventoy/theme/aurora-chika/theme.txt",
+         "/ventoy/theme/aurora-chisa/theme.txt",
+         "/ventoy/theme/aurora-evanescia/theme.txt",
+         "/ventoy/theme/aurora-firefly/theme.txt",
+         "/ventoy/theme/aurora-neon-city/theme.txt",
+         "/ventoy/theme/aurora-victory/theme.txt",
+         "/ventoy/theme/aurora-victory-2/theme.txt",
+         "/ventoy/theme/aurora-miku/theme.txt",
+         "/ventoy/theme/aurora-kizuna/theme.txt",
+         "/ventoy/theme/aurora-crimson/theme.txt",
+         "/ventoy/theme/aurora-enchant/theme.txt",
+         "/ventoy/theme/aurora-autumn/theme.txt",
+         "/ventoy/theme/aurora-raiden/theme.txt",
+         "/ventoy/theme/aurora-rappa/theme.txt",
+         "/ventoy/theme/aurora-marina/theme.txt",
+         "/ventoy/theme/aurora-graffiti/theme.txt",
+         "/ventoy/theme/aurora-fangyi/theme.txt",
+         "/ventoy/theme/aurora-fangyi-2/theme.txt",
+         "/ventoy/theme/aurora-azure/theme.txt",
+         "/ventoy/theme/aurora-nami/theme.txt",
+         "/ventoy/theme/aurora-olive/theme.txt",
+         "/ventoy/theme/aurora-momiji/theme.txt",
+         "/ventoy/theme/aurora-sailor/theme.txt",
+         "/ventoy/theme/aurora-lucia/theme.txt"
+       ],
+       "default_file": 0,
+       "fonts": [
+         "/ventoy/theme/aurora-lakeside/aurora-bold-22.pf2",
+         "/ventoy/theme/aurora-lakeside/aurora-bold-44.pf2",
+         "/ventoy/theme/aurora-lakeside/aurora-mono-18.pf2",
+         "/ventoy/theme/aurora-lakeside/aurora-regular-16.pf2"
+       ]
+     }
+   }
    ```
 
    `default_file: 0` selects a random design on every boot. Set it to `1`–`35`
