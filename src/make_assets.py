@@ -243,46 +243,71 @@ def make_icon_slices() -> None:
     c = 12
     n = c * 3
     big = n * S
-    img = Image.new("RGBA", (big, big), (0, 0, 0, 0))
-    grad = Image.new("RGBA", (big, big))
-    gd = ImageDraw.Draw(grad)
-    top = (42, 82, 124)
-    bottom = (13, 30, 54)
-    for y in range(big):
-        t = y / max(1, big - 1)
-        col = tuple(round(top[i] * (1 - t) + bottom[i] * t) for i in range(3))
-        gd.line([(0, y), (big, y)], fill=(*col, 208))
-
-    mask = Image.new("L", (big, big), 0)
-    ImageDraw.Draw(mask).rounded_rectangle(
-        [0, 0, big - 1, big - 1], radius=11 * S, fill=255
-    )
-    img.paste(grad, (0, 0), mask)
-    d = ImageDraw.Draw(img)
-    d.rounded_rectangle(
-        [round(1.2 * S), round(1.2 * S), big - round(1.2 * S), big - round(1.2 * S)],
-        radius=10 * S,
-        outline=rgba(TEAL, 160),
-        width=round(1.5 * S),
-    )
-    d.line(
-        [(c * S, round(2 * S)), (big - c * S, round(2 * S))],
-        fill=rgba((255, 255, 255), 34),
-        width=round(1 * S),
-    )
-    img = img.resize((n, n), Image.LANCZOS)
-
+    radius = 10 * S
+    bar_w = round(4 * S)
     names = {
         "nw": (0, 0), "n": (c, 0), "ne": (2 * c, 0),
         "w": (0, c), "c": (c, c), "e": (2 * c, c),
         "sw": (0, 2 * c), "s": (c, 2 * c), "se": (2 * c, 2 * c),
     }
-    for key, (x, y) in names.items():
-        img.crop((x, y, x + c, y + c)).save(SLICES / f"select_{key}.png", optimize=True)
 
-    blank = Image.new("RGBA", (c, c), (0, 0, 0, 0))
-    for key in ("nw", "ne", "sw", "se"):
-        blank.save(SLICES / f"item_{key}.png", optimize=True)
+    def card(
+        top: tuple[int, int, int],
+        top_a: int,
+        bottom: tuple[int, int, int],
+        bottom_a: int,
+        border_a: int,
+        bar_top_a: int,
+        bar_bottom_a: int,
+        shade_a: int,
+    ) -> Image.Image:
+        grad = Image.new("RGBA", (big, big), (0, 0, 0, 0))
+        gd = ImageDraw.Draw(grad)
+        for y in range(big):
+            t = y / max(1, big - 1)
+            col = tuple(round(top[i] * (1 - t) + bottom[i] * t) for i in range(3))
+            gd.line([(0, y), (big, y)], fill=(*col, round(top_a * (1 - t) + bottom_a * t)))
+        if bar_top_a:
+            for y in range(big):
+                t = y / max(1, big - 1)
+                col = tuple(
+                    round(TEAL[i] * (1 - t) + (58, 150, 140)[i] * t) for i in range(3)
+                )
+                gd.line(
+                    [(0, y), (bar_w, y)],
+                    fill=(*col, round(bar_top_a * (1 - t) + bar_bottom_a * t)),
+                )
+
+        mask = Image.new("L", (big, big), 0)
+        ImageDraw.Draw(mask).rounded_rectangle(
+            [0, 0, big - 1, big - 1], radius=radius, fill=255
+        )
+        img = Image.new("RGBA", (big, big), (0, 0, 0, 0))
+        img.paste(grad, (0, 0), mask)
+        d = ImageDraw.Draw(img)
+        d.rounded_rectangle(
+            [0, 0, big - 1, big - 1],
+            radius=radius,
+            outline=rgba(TEAL, border_a),
+            width=round(1.4 * S),
+        )
+        d.line(
+            [(c * S, 2 * S), (big - c * S, 2 * S)],
+            fill=rgba((255, 255, 255), shade_a),
+            width=S,
+        )
+        return img.resize((n, n), Image.LANCZOS)
+
+    select = card((46, 100, 128), 234, (12, 34, 58), 234, 195, 255, 120, 40)
+    item = card((18, 34, 54), 92, (10, 20, 34), 30, 30, 0, 0, 12)
+
+    for key, (x, y) in names.items():
+        select.crop((x, y, x + c, y + c)).save(
+            SLICES / f"select_{key}.png", optimize=True
+        )
+        item.crop((x, y, x + c, y + c)).save(
+            SLICES / f"item_{key}.png", optimize=True
+        )
 
 def make_terminal_slices() -> None:
     c = 28

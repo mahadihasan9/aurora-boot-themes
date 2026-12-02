@@ -118,6 +118,36 @@ list_designs() {
   done
 }
 
+font_has_name() {
+  local name="$1"
+  shift
+  python3 - "$name" "$@" <<'PY'
+import struct
+import sys
+
+name = sys.argv[1].encode("latin-1")
+for path in sys.argv[2:]:
+    with open(path, "rb") as handle:
+        data = handle.read()
+    start = data.find(b"PFF2")
+    if start < 0:
+        continue
+    offset = start + 4
+    while offset + 8 <= len(data):
+        tag = data[offset:offset + 4]
+        if not tag.isalpha():
+            break
+        size = struct.unpack(">I", data[offset + 4:offset + 8])[0]
+        body = data[offset + 8:offset + 8 + size]
+        if tag == b"NAME":
+            if body.split(b"\0")[0] == name:
+                sys.exit(0)
+            break
+        offset += 8 + size
+sys.exit(1)
+PY
+}
+
 validate_theme_dir() {
   local dir="$1" theme="$1/theme.txt" size suffix bg open close font
   [[ -f "$theme" ]] || die "theme.txt missing in $dir"
@@ -147,8 +177,8 @@ validate_theme_dir() {
   local font_name
   while IFS= read -r font_name; do
     [[ -z "$font_name" ]] && continue
-    grep -aqF -- "$font_name" "$dir"/*.pf2 || die "Font not found: $font_name"
-  done < <(sed -n 's/.*\(item_font\|terminal-font\|font\)[[:space:]]*[:=][[:space:]]*"\([^"]*\)".*/\2/p' "$theme")
+    font_has_name "$font_name" "$dir"/*.pf2 || die "Font not found: $font_name"
+  done < <(sed -n 's/.*\(item_font\|terminal-font\|font\)[[:space:]]*[:=][[:space:]]*"\([^"]*\)".*/\2/p' "$theme" "$dir/theme-grub.txt")
 
   bg="$(sed -n 's/^desktop-image:[[:space:]]*"\([^"]*\)".*/\1/p' "$theme" | head -n 1)"
   [[ -n "$bg" && -f "$dir/$bg" ]] || die "desktop-image file missing in $dir"

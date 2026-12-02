@@ -5,7 +5,7 @@ from __future__ import annotations
 import shutil
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
@@ -67,31 +67,84 @@ def font(px: int, bold: bool = False) -> ImageFont.FreeTypeFont:
 
 
 def build_preview(background: Path, display: str, out: Path) -> None:
-    bg = Image.open(background).convert("RGB").resize((1024, 768), Image.LANCZOS)
+    bg = Image.open(background).convert("RGBA").resize((1024, 768), Image.LANCZOS)
     W, H = bg.size
     d = ImageDraw.Draw(bg, "RGBA")
 
     left = round(W * 0.070)
     menu_w = round(W * 0.500)
     top = round(H * 0.250)
-    item_h, gap, icon = 64, 0, 36
+    item_h, gap, icon = 44, 20, 36
 
     d.text((left, round(H * 0.072)), "AURORA", font=font(44, True), fill=(234, 246, 255))
     d.text((round(W * 0.073), round(H * 0.160)), f"{display}  /  MULTIBOOT",
            font=font(16), fill=(111, 227, 208))
 
+    def menu_card(
+        height: int,
+        top_colour: tuple[int, int, int, int],
+        bottom_colour: tuple[int, int, int, int],
+        border_alpha: int,
+        shade_alpha: int,
+        bar: bool,
+    ) -> Image.Image:
+        card = Image.new("RGBA", (menu_w, height), (0, 0, 0, 0))
+        grad = Image.new("RGBA", (menu_w, height))
+        pixels = grad.load()
+        for y in range(height):
+            t = y / max(1, height - 1)
+            col = tuple(
+                round(top_colour[i] * (1 - t) + bottom_colour[i] * t) for i in range(3)
+            )
+            alpha = round(top_colour[3] * (1 - t) + bottom_colour[3] * t)
+            for x in range(menu_w):
+                pixels[x, y] = (*col, alpha)
+        mask = Image.new("L", (menu_w, height), 0)
+        ImageDraw.Draw(mask).rounded_rectangle(
+            [0, 0, menu_w - 1, height - 1], radius=10, fill=255
+        )
+        card = grad.copy()
+        card.putalpha(ImageChops.multiply(grad.getchannel("A"), mask))
+        md = ImageDraw.Draw(card)
+        md.rounded_rectangle(
+            [0, 0, menu_w - 1, height - 1],
+            radius=10,
+            outline=(126, 227, 208, border_alpha),
+            width=2,
+        )
+        md.line(
+            [(12, 2), (menu_w - 12, 2)],
+            fill=(255, 255, 255, shade_alpha),
+            width=1,
+        )
+        if bar:
+            bar_layer = Image.new("RGBA", (4, height))
+            bp = bar_layer.load()
+            for y in range(height):
+                t = y / max(1, height - 1)
+                col = tuple(
+                    round((126, 227, 208)[i] * (1 - t) + (58, 150, 140)[i] * t)
+                    for i in range(3)
+                )
+                alpha = round(255 * (1 - t) + 120 * t)
+                for x in range(4):
+                    bp[x, y] = (*col, alpha)
+            clipped = Image.new("RGBA", card.size, (0, 0, 0, 0))
+            clipped.paste(bar_layer, (0, 0))
+            clipped.putalpha(
+                ImageChops.multiply(clipped.getchannel("A"), mask)
+            )
+            card.alpha_composite(clipped)
+        return card
+
     for i, (label, icon_name) in enumerate(ENTRIES[:7]):
         y = top + i * (item_h + gap)
         if i == 0:
-            d.rounded_rectangle(
-                [left, y, left + menu_w, y + item_h], radius=16,
-                fill=(27, 58, 92, 205), outline=(126, 227, 208, 165), width=2,
-            )
-            d.line(
-                [(left + 20, y + 2), (left + menu_w - 20, y + 2)],
-                fill=(255, 255, 255, 34), width=1,
-            )
-        colour = (255, 255, 255) if i == 0 else (175, 198, 224)
+            card = menu_card(item_h, (46, 100, 128, 234), (12, 34, 58, 234), 195, 40, True)
+        else:
+            card = menu_card(item_h, (18, 34, 54, 92), (10, 20, 34, 30), 30, 12, False)
+        bg.alpha_composite(card, (left, y))
+        colour = (255, 255, 255) if i == 0 else (188, 208, 228)
         ic = Image.open(ICONS / f"{icon_name}.png").convert("RGBA")
         ic = ic.resize((icon, icon), Image.LANCZOS)
         iy = y + (item_h - icon) // 2
@@ -115,7 +168,7 @@ def build_preview(background: Path, display: str, out: Path) -> None:
     d.text((hint_x, hint_y), hint, font=font(16), fill=(143, 168, 200))
 
     out.parent.mkdir(parents=True, exist_ok=True)
-    bg.save(out, quality=90, optimize=True)
+    bg.convert("RGB").save(out, quality=90, optimize=True)
     print(f"wrote {out.relative_to(ROOT)}")
 
 

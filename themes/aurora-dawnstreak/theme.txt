@@ -17,15 +17,15 @@ terminal-border: "0"
   height = 61%
 
   item_font = "Aurora Bold 22"
-  item_color = "#AFC6E0"
+  item_color = "#BCD0E4"
   selected_item_color = "#FFFFFF"
 
   icon_width = 36
   icon_height = 36
   item_icon_space = 18
-  item_height = 40
+  item_height = 44
   item_padding = 0
-  item_spacing = 24
+  item_spacing = 20
 
   item_pixmap_style = "item_*.png"
   selected_item_pixmap_style = "select_*.png"
